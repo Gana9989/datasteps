@@ -8,6 +8,24 @@ The baseline passed TypeScript, 11 Node tests including subtests, the 28-lesson 
 
 The existing renderer and validator expect Python variables and charts. Adding SQL to that catalog would run the wrong adapter and change the meaning of existing progress percentages. The new /sql/ route can be opened independently. Its JSON content, SQLite engine, replay renderer and scoring logic have separate responsibilities. Both courses use Monaco, the brand, theme tokens, practice flag and progress helpers. SQL stores its own IDs and cursor. The original lesson IDs, study queue and theme key remain valid.
 
+## Statistics Lab
+
+The static `/statistics/` route reads the ordered JSON lessons at build time. The browser holds an editable dataset and a code draft for each lesson during the visit. An experiment sends observations and settings to a dedicated worker. Each response carries a request number so a late result cannot replace a newer one. The page offers recovery if the worker fails or a calculation takes over 12 seconds. No marks or answers need to be submitted to an application server.
+
+The experiment consumes the worker’s numerical report. Shared SVG components in `components/charts/Plots.tsx` handle scales, ticks, geometry, accessible descriptions and animation. Reduced motion sets transition duration to zero. Both labs share the workspace CSS and keyboard-adjustable divider. The Statistics Lab loads Monaco and the separate Pyodide worker on the Code step. The checker executes the learner’s code in a fresh namespace per dataset and compares the finite numeric result with a target computed in TypeScript, using a relative tolerance of 1e-7 and absolute tolerance of 1e-9. Inputs are capped at 12,000 code characters. The shared execution timeout is 20 seconds. Like the other client-side exercises, these are practice checks and cannot secure an exam or enforce a hard browser memory ceiling.
+
+### Calculation conventions
+
+- The dataset contains fictional student marks. Modes include every tied maximum when a mark repeats. A class of distinct marks displays no repeated mode.
+- Population variance and covariance divide by n. Sample estimates divide by n − 1. Standard deviation is the square root of the corresponding variance. A constant column makes Pearson correlation undefined, so the correlation exercise waits for variation in both variables.
+- The box uses the [linear quantile convention](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html) with position (n − 1)p. Points strictly beyond either 1.5 IQR fence are flagged. Whiskers end at the most extreme unflagged observations, following the [NIST box plot description](https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm).
+- Histogram intervals include the left edge. Only the last interval includes its right edge of 100. Sampling uses a seeded Fisher–Yates shuffle without replacement. Editing a score preserves the selection for that draw. The seed makes the exercise reproducible.
+- The hypothesis lesson uses a [one-sided exact binomial test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html). A pass is a score of at least 80. The null assumes independent trials with a common pass probability of 0.5. Sum the probabilities from the observed pass count through n and reject when p ≤ α. The significance slider changes the decision threshold, leaving the p-value unchanged.
+
+### Completion and compatibility
+
+A lesson records its current section and passed tasks using the existing progress helper with a `statistics:` ID prefix. Section 0 is Explore, 1 records a correct prediction and 2 records a passing program. Both tasks are required. The SQL and Python cursors, completion totals and daily queue retain their keys. In practice mode these updates stay in memory. Tests use a simulated storage object with pre-existing records, check the chart geometry for known inputs and run real Python against the default, edited and alternate datasets.
+
 ## Incremental plan
 
 | Phase | Scope | Verification before release |

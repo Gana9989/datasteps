@@ -2,7 +2,7 @@
 
 [Open the course](https://datasteps-learn.vercel.app/) · [Practice without saving](https://datasteps-learn.vercel.app/?practice=1) · Designed by [ganasai](https://www.linkedin.com/in/jogi-gana-sai-surya-b6bb36315/)
 
-The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. Each lesson ends in a coding challenge. Both work in guest mode.
+The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. The Statistics Lab adds 12 interactive experiments with prediction questions and Python exercises. All 55 lessons include a coding challenge and work in guest mode.
 
 See the [architecture and phased plan](docs/architecture.md) and [changelog](CHANGELOG.md). The production link follows `main`. To try a feature branch, open its Vercel preview or run it locally.
 
@@ -36,6 +36,18 @@ Choose **SQL Lab** in the header or open `/sql/`. For a concrete first exercise,
 - Select the flag, read the prompt, then **Run & check**. Compare the result with the target and use the hint. Each check considers column names and order, duplicate rows, NULLs, required operations and, where requested, row order. A second run includes an extra record in each table. These local checks are study aids and cannot prove equivalence for every possible database.
 - SQL progress uses `datasteps:v1:sql:<id>` and `datasteps:sql:current`. The Python course keeps its existing keys, 29-lesson completion total and review schedule. Both share the theme. Practice mode leaves saved progress alone. A preview and production have separate browser storage.
 
+## Interactive Statistics Lab
+
+Choose **Stats Lab** in the header or open `/statistics/`. To experiment without changing progress, open `/statistics/?practice=1#mean`. Change Ava’s mark from 80 to 88. The total rises from 608 to 616 and the mean moves from 76 to 77. Try the same change in **Median** to see which statistic responds.
+
+1. **Explore** the class data. Select a student, edit the number or use the slider. In scatter plots the second row holds study hours. Use + to add a student, − to remove the selected student and **Reset** to restore that lesson’s data. Work with 2–16 students, whole marks from 0 to 100 and whole study hours from 0 to 12.
+2. **Predict** an outcome for the numbers in the question. Choose an answer to see an explanation. Each question has its own fixed example so it works after any edits to the chart.
+3. **Code** a solution in Python. The guide shows the supplied variables for the current experiment. Assign one finite number to `result` and select **Run & check**. The checker uses the current inputs and a second class. Keep full precision. The variance, standard deviation and covariance exercises always ask for population values, even when comparing sample estimates on the chart.
+
+The lessons cover mean, median, mode, variance, standard deviation, outliers, probability, distributions, sampling, correlation, covariance and hypothesis testing. Read the [calculation conventions](docs/architecture.md#statistics-lab) for details. The charts work independently of the Python download. A successful prediction and a successful Python check together complete one lesson, in either order.
+
+Use Ctrl or Cmd + K for topic search, arrow keys on sliders and the panel divider, and Ctrl or Cmd + Enter in the editor. On small screens open the menu to switch lessons and scroll below the chart to find the guide. Code drafts and data edits last until you leave the page or reload. Only the current lesson, section and task completion are saved in `datasteps:statistics:current` and `datasteps:v1:statistics:<id>`. Daily practice and smart revision still cover the original Python course.
+
 ## Database and AI configuration
 
 SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
@@ -65,9 +77,9 @@ npm test
 npm run build
 ```
 
-Assets are required before a standalone test run. The lint command checks Phase 1 files and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`.
+Assets are required before a standalone test run. The lint command checks Phase 1 and Phase 2 files and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab.
 
-Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
+Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
 
 The export also works on a static HTTP host at the root of an origin. Serve directory indexes, JavaScript modules and WASM with the correct MIME types. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
 
@@ -85,6 +97,10 @@ content/lessons/        29 individual Python course lessons
 content/sql/            SQL order, four databases and 14 lesson JSON files
 components/sql/         Result tables, playback, editor and lesson workspace
 lib/sql/                Worker lifecycle, SQL types and progress keys
+content/statistics/     Ordered catalog and 12 lesson JSON files
+components/statistics/  Experiments, questions, controls and Python exercises
+components/charts/      Responsive column plots, histograms, box plots and scatter plots
+lib/statistics/         Dataset helpers, calculations, worker and exercise inputs
 lib/                    Templates, progress, review scheduling, feedback and animation
 public/workers/         Worker, data adapters, chart rendering and checks
 scripts/assets.mjs      Stages Monaco, Pyodide and verified Python packages
@@ -113,3 +129,10 @@ Existing visual types need no new page code. A new visual model may require a re
 2. Write three guided steps, each with an explanation, operation label, SQL and `links`. There is one link entry per output row and one key per input. For example, `[2, null]` marks an unmatched customer and `[1, [101, 103]]` highlights both purchases in a group. Use a deterministic sort for traces.
 3. Add dialect guidance, a compatible `mysqlExample` if needed, a challenge, a runnable incorrect starter, hint, required keywords and an ordering rule. Put the reference answer in [sql-answers.json](tests/sql-answers.json) and independently calculated rows in [sql.test.mjs](tests/sql.test.mjs).
 4. Regenerate assets and run the checks above. Confirm source highlighting, missing matches, grade feedback and keyboard navigation in the browser. Existing SQL lesson patterns need no new route or renderer.
+
+## Edit a statistics lesson
+
+1. Start with [the mean lesson](content/statistics/lessons/mean.json) and the [catalog](content/statistics/course.json). Keep published IDs stable so saved progress remains readable. Give each scatter plot one study time per score.
+2. Write an explanation, practical use, formula, experiment and prediction with three distinct options. Use the zero-based index of the correct answer. Write a Python prompt, failing starter and hint. Keep the question independent of editable marks.
+3. Check the live and alternate cases against [the reference answers](tests/statistics-answers.json). Add new calculations to [math.ts](lib/statistics/math.ts) and update the topic type, controls, summaries, exercise input display and reference tests for a new statistic. The route and shared plots can be reused.
+4. Run the verification commands above. Try a wrong answer, a correct answer, changed data, keyboard controls and a narrow screen.

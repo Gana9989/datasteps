@@ -1,5 +1,24 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 2 · Interactive Statistics Lab
+
+### Learning experience
+
+- Added 12 lessons at `/statistics/` on center, spread, outliers, probability, distributions, sampling, association and an exact hypothesis test. Each lesson has an editable experiment, a prediction with feedback and a checked Python exercise.
+- Added live column plots, histograms, box plots and scatter plots. Students can edit paired observations, compare sample and population estimates, redraw samples and change decision thresholds.
+- Added keyboard controls, responsive panels, topic search, accessible chart summaries and reduced-motion transitions. The original course and SQL Lab both link to the new lab.
+
+### Architecture and compatibility
+
+- Moved the shared lab layout and keyboard-resizable divider into common files. Added SVG plots and a dedicated statistics worker. The Python checker uses the existing Pyodide worker and checks both the edited data and another class.
+- Kept separate progress keys for each course and preserved guest practice mode. Statistics data edits and editor drafts last for one page session. The original daily review schedule remains unchanged.
+
+### Verification
+
+- The Node suite passed 65 tests including 21 statistics checks. Coverage includes all 12 predictions and coding exercises, incorrect starters, edited data, known reference calculations, SVG positions, reduced motion, student identity and existing progress.
+- The existing Python preparation suite passed 28 lesson checks and 19 additional challenge cases. The Node suite covers broadcasting. TypeScript, the targeted lint command and the static production build passed.
+- See the [setup guide](README.md) for instructions and the [architecture notes](docs/architecture.md#statistics-lab) for calculation assumptions and limits.
+
 ## DataSteps 2.0 · Phase 1 · Visual SQL Lab
 
 ### Learning experience
