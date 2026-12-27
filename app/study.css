@@ -411,6 +411,7 @@
   margin-top: 18px;
 }
 .comparison > div {
+  min-width: 0;
   border: 1px solid var(--line);
   padding: 13px;
   border-radius: 13px;
@@ -434,6 +435,7 @@
   object-fit: contain;
 }
 .diff-scroll {
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 3px;
 }
@@ -461,6 +463,13 @@
   box-shadow: inset 0 0 0 2px currentColor;
   color: inherit;
   background: var(--bad-bg);
+}
+.diff-scroll table:has(td:nth-child(8)) {
+  border-spacing: 2px;
+}
+.diff-scroll table:has(td:nth-child(8)) td {
+  min-width: 20px;
+  padding-inline: 1px;
 }
 .comparison > div + div .first-diff {
   background: var(--good-bg);
@@ -570,7 +579,7 @@
     height: 14px;
   }
   .comparison {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .comparison img {
     max-height: 29dvh;

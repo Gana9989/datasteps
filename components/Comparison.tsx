@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { Difference } from '@/lib/feedback'
+import { format, type Difference } from '@/lib/feedback'
 import type { Grid, Lesson } from '@/lib/lessons'
 
 function Table({ grid, focus }: { grid: Grid; focus?: number }) {
@@ -22,9 +22,14 @@ function Table({ grid, focus }: { grid: Grid; focus?: number }) {
               {row.map((v, c) => (
                 <td
                   className={focus === r * row.length + c ? 'first-diff' : ''}
+                  title={
+                    typeof v === 'number' && format(v) !== String(v)
+                      ? String(v)
+                      : undefined
+                  }
                   key={c}
                 >
-                  {v === null ? 'NaN' : String(v)}
+                  {format(v)}
                 </td>
               ))}
             </tr>

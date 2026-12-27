@@ -10,7 +10,7 @@ export type Difference = {
   correct?: Grid
   plot?: string
 }
-function format(value: unknown) {
+export function format(value: unknown) {
   if (value === undefined) return 'Missing'
   if (value === null) return 'NaN'
   if (typeof value === 'number') return String(Number(value.toFixed(3)))
