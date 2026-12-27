@@ -1,0 +1,41 @@
+{
+  "id": "figure-and-axes",
+  "module": "matplotlib",
+  "title": "Figure and axes",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nnames = {{names}}\nmath = {{math}}",
+  "source": "math",
+  "animation": "axes",
+  "headers": "students",
+  "steps": [
+    {
+      "title": "Set up a figure",
+      "explanation": "A Figure is the whole drawing area. The Axes inside it is a plotting area with horizontal and vertical scales.",
+      "code": "fig, ax = plt.subplots()",
+      "note": "One plotting area"
+    },
+    {
+      "title": "Draw on the axes",
+      "explanation": "Use the Axes object to draw one bar per student. Each height comes from the corresponding Math mark.",
+      "code": "fig, ax = plt.subplots()\nax.bar(names, math)",
+      "note": "One Axes object"
+    },
+    {
+      "title": "Arrange two plots",
+      "explanation": "Pass one row and two columns to make two Axes. The same marks appear as bars on the left and dots on the right.",
+      "code": "fig, axes = plt.subplots(1, 2)\naxes[0].bar(names, math)\naxes[1].scatter(names, math)",
+      "note": "Two views of Math"
+    }
+  ],
+  "challenge": {
+    "prompt": "Create **two side-by-side Axes** in a single figure. Give the left plot the title **Math**.",
+    "starter": "fig, axes = plt.subplots(1, 1)\nfig.axes[0].set_title(\"Math\")",
+    "hint": "Pass 1 row and 2 columns to subplots. The first Axes is at position 0.",
+    "success": "Your figure contains two plotting areas in a single row.",
+    "check": {
+      "type": "expression",
+      "test": "len(fig.axes)==2 and fig.axes[0].get_title()==\"Math\" and fig.axes[0].get_position().x0 < fig.axes[1].get_position().x0 and abs(fig.axes[0].get_position().y0-fig.axes[1].get_position().y0)<0.02"
+    }
+  }
+}

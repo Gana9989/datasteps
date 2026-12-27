@@ -1,0 +1,40 @@
+{
+  "id": "histogram",
+  "module": "matplotlib",
+  "title": "Histogram",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nscores = {{flat}}",
+  "source": "scores",
+  "animation": "bins",
+  "steps": [
+    {
+      "title": "Count marks in ranges",
+      "explanation": "A histogram groups numbers into intervals called bins. This one counts all nine marks in four ten-point ranges.",
+      "code": "plt.hist(scores, bins=[60, 70, 80, 90, 100])",
+      "note": "Four ranges, nine marks"
+    },
+    {
+      "title": "Change the bin width",
+      "explanation": "Fewer boundaries make wider bins. The first bar counts the four marks below 80 and the second counts the other five.",
+      "code": "plt.hist(scores, bins=[60, 80, 100])",
+      "note": "Two wider bins"
+    },
+    {
+      "title": "Read a boundary",
+      "explanation": "A mark exactly on 80 belongs to the bin starting at 80. Only the final bin includes its right boundary as well.",
+      "code": "plt.hist(scores, bins=[60, 80, 90, 100], edgecolor=\"white\")\nplt.ylabel(\"Count\")",
+      "note": "80 goes in the middle"
+    }
+  ],
+  "challenge": {
+    "prompt": "Make a histogram with bin boundaries **60, 75, 90 and 105**. It should have three bars covering all nine marks.",
+    "starter": "plt.hist(scores, bins=[60, 80, 100])",
+    "hint": "Pass the list of four boundaries as bins. The last bar should include 90 and 92.",
+    "success": "Your three bars account for all nine marks.",
+    "check": {
+      "type": "expression",
+      "test": "'hist' in calls and bar_values(ax,[2,5,2]) and np.allclose([p.get_x() for p in ax.patches],[60,75,90]) and all(abs(p.get_width()-15)<1e-6 for p in ax.patches)"
+    }
+  }
+}

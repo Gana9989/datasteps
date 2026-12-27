@@ -1,0 +1,46 @@
+{
+  "id": "boolean-masks",
+  "module": "numpy",
+  "title": "Boolean masks",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import numpy as np\n\nmarks = np.array({{matrix}})",
+  "source": "marks",
+  "animation": "by-cell",
+  "headers": "subjects",
+  "rows": "students",
+  "steps": [
+    {
+      "title": "Ask a yes or no question",
+      "explanation": "Compare every mark with 80. Each cell in the new mask is **True** if the mark is at least 80, and **False** otherwise.",
+      "code": "result = marks >= 80",
+      "note": "One check|per cell",
+      "animation": "mask"
+    },
+    {
+      "title": "Keep the matches",
+      "explanation": "Use the mask inside square brackets to keep the matching values. NumPy reads the grid row by row and packs those marks into a flat array.",
+      "code": "mask = marks >= 80\nresult = marks[mask]",
+      "note": "Keep only|True cells",
+      "animation": "filter"
+    },
+    {
+      "title": "Combine two rules",
+      "explanation": "Use `&` to require both comparisons to pass. Parentheses keep the two tests separate, giving marks from 80 up to but excluding 90.",
+      "code": "mask = (marks >= 80) & (marks < 90)\nresult = marks[mask]",
+      "note": "80 through 89",
+      "animation": "filter"
+    }
+  ],
+  "challenge": {
+    "prompt": "Use a Boolean mask to collect all marks **below 80**. Keep the matching values in their original order.",
+    "starter": "mask = marks > 80\nresult = marks[mask]",
+    "hint": "The comparison should reject 80 as well as higher marks.",
+    "success": "Your mask kept the four marks below 80.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,np.ndarray) and np.array_equal(result,base[base<80]) and (has_compare or bool(calls & {'less','greater','less_equal','greater_equal'}))"
+    },
+    "animation": "filter"
+  }
+}

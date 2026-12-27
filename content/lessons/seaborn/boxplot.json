@@ -1,0 +1,40 @@
+{
+  "id": "boxplot",
+  "module": "seaborn",
+  "title": "Boxplot",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({{columns}})",
+  "source": "df",
+  "animation": "box",
+  "steps": [
+    {
+      "title": "Find the middle mark",
+      "explanation": "The line inside the box is the median. In Math the sorted marks are 65, 80 and 92, so the middle one is 80.",
+      "code": "sns.boxplot(data=df, y=\"Math\")",
+      "note": "The median is 80"
+    },
+    {
+      "title": "Compare the boxes",
+      "explanation": "Each box spans the middle half of one subject’s marks, between its first and third quartiles. Whiskers extend to the furthest marks within the usual outlier limits.",
+      "code": "sns.boxplot(data=df)",
+      "note": "Compare spread and center"
+    },
+    {
+      "title": "Reveal the raw marks",
+      "explanation": "A strip plot adds the three observations to each box. With so few marks, it helps to see exactly where they are.",
+      "code": "sns.boxplot(data=df)\nsns.stripplot(data=df, color=\"#303054\", jitter=False)",
+      "note": "See all nine marks"
+    }
+  ],
+  "challenge": {
+    "prompt": "Draw boxplots for **Science and English**, in that order. Leave Math out of the chart.",
+    "starter": "sns.boxplot(data=df[[\"Math\", \"Science\"]])",
+    "hint": "Give boxplot a DataFrame containing just those two columns.",
+    "success": "The medians are 78 for Science and 85 for English.",
+    "check": {
+      "type": "expression",
+      "test": "'boxplot' in calls and ticks(ax)==['Science','English'] and boxes(ax,[78,85])"
+    }
+  }
+}

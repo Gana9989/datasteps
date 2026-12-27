@@ -1,0 +1,43 @@
+{
+  "id": "scatter",
+  "module": "matplotlib",
+  "title": "Scatter",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nmath = {{math}}\nscience = {{science}}\nenglish = {{english}}",
+  "source": "math",
+  "animation": "points",
+  "headers": "students",
+  "extraSource": "science",
+  "steps": [
+    {
+      "title": "Pair two subjects",
+      "explanation": "Each dot represents one student. The Math mark chooses the horizontal position and the Science mark sets the height.",
+      "code": "plt.scatter(math, science)",
+      "note": "Two scores make one dot"
+    },
+    {
+      "title": "Label the axes",
+      "explanation": "Axis labels tell readers which subject controls each direction. Ben’s point is at 65 on the Math axis and 88 on the Science axis.",
+      "code": "plt.scatter(math, science)\nplt.xlabel(\"Math\")\nplt.ylabel(\"Science\")",
+      "note": "Find Ben at (65, 88)"
+    },
+    {
+      "title": "Size each point",
+      "explanation": "Pass a list of sizes to change marker area. Here the area represents the English mark, adding another measurement to each point.",
+      "code": "sizes = [x * 2 for x in english]\nplt.scatter(math, science, s=sizes)\nplt.xlabel(\"Math\")\nplt.ylabel(\"Science\")",
+      "note": "Size adds a third measure"
+    }
+  ],
+  "challenge": {
+    "prompt": "Make a scatter plot with **Math on x** and **English on y**. Keep the scores paired by student.",
+    "starter": "plt.scatter(science, math)",
+    "hint": "Pass math first and english second to scatter.",
+    "success": "Each dot now pairs the right Math and English marks.",
+    "check": {
+      "type": "expression",
+      "test": "scatter_values(ax,[80,65,92],[90,72,85])"
+    },
+    "extraSource": "english"
+  }
+}

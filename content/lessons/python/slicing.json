@@ -1,0 +1,42 @@
+{
+  "id": "slicing",
+  "module": "python",
+  "title": "Slicing",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "marks = {{ava}}",
+  "source": "marks",
+  "headers": "index",
+  "animation": "by-cell",
+  "caption": "Ava’s marks",
+  "steps": [
+    {
+      "title": "Choose a range",
+      "explanation": "Ava’s marks are ordered Math, Science, English. The slice `0:2` starts at zero and stops just before position two.",
+      "code": "result = marks[0:2]",
+      "note": "Stop before|index 2"
+    },
+    {
+      "title": "Leave the end open",
+      "explanation": "Start at index one to skip Math. With no stop value, Python keeps every remaining item.",
+      "code": "result = marks[1:]",
+      "note": "From here|to the end"
+    },
+    {
+      "title": "Change the stride",
+      "explanation": "A third number tells Python how far to jump. A stride of two keeps Math and English and skips Science.",
+      "code": "result = marks[::2]",
+      "note": "Jump by two"
+    }
+  ],
+  "challenge": {
+    "prompt": "Reverse Ava’s marks with a slice. Keep all three values in `result`.",
+    "starter": "result = marks[::1]",
+    "hint": "Use a negative stride to travel backwards. Leave the start and stop empty.",
+    "success": "Your slice reads the three marks from right to left.",
+    "check": {
+      "type": "expression",
+      "test": "result == [90,75,80] and has_slice"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "bar",
+  "module": "matplotlib",
+  "title": "Bar",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nnames = {{names}}\nmath = {{math}}\nscience = {{science}}\nenglish = {{english}}",
+  "source": "math",
+  "animation": "bars",
+  "headers": "students",
+  "steps": [
+    {
+      "title": "Compare heights",
+      "explanation": "A bar chart gives each name a position. Bar height shows the Math score, so the tallest bar belongs to Mia.",
+      "code": "plt.bar(names, math)",
+      "note": "One bar per student"
+    },
+    {
+      "title": "Make room between bars",
+      "explanation": "The width setting changes the space between bars. The bars are narrower, but each height still represents the same score.",
+      "code": "plt.bar(names, math, width=0.45)",
+      "note": "Widths change, marks stay"
+    },
+    {
+      "title": "Turn bars sideways",
+      "explanation": "Use `barh` to show the same comparison horizontally. The score now controls the length of each bar.",
+      "code": "plt.barh(names, math)",
+      "note": "Read along the bottom"
+    }
+  ],
+  "challenge": {
+    "prompt": "Draw **vertical bars** for the three **Science** marks. Use student names on the horizontal axis.",
+    "starter": "plt.bar(names, math)",
+    "hint": "The first input to bar is a list of names. The second contains the Science marks.",
+    "success": "Your bar heights now match all three Science scores.",
+    "check": {
+      "type": "expression",
+      "test": "bar_values(ax,[75,88,78]) and ticks(ax)==['Ava','Ben','Mia']"
+    },
+    "source": "science"
+  }
+}

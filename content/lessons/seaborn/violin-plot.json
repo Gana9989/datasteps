@@ -1,0 +1,40 @@
+{
+  "id": "violin-plot",
+  "module": "seaborn",
+  "title": "Violin plot",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({{columns}})",
+  "source": "df",
+  "animation": "violin",
+  "steps": [
+    {
+      "title": "Read the width",
+      "explanation": "A violin plot widens where a smoothed estimate puts more marks. With just three Math scores, treat the shape as a demonstration rather than strong evidence.",
+      "code": "sns.violinplot(data=df, y=\"Math\", cut=0)",
+      "note": "Wider means more density"
+    },
+    {
+      "title": "Compare subjects",
+      "explanation": "One violin per subject lets you compare the distributions. Setting `cut=0` stops each outline at the lowest and highest observed values.",
+      "code": "sns.violinplot(data=df, cut=0)",
+      "note": "Stop at observed marks"
+    },
+    {
+      "title": "Show each observation",
+      "explanation": "Use `inner=\"point\"` to see individual marks inside the violin. The dots are observations and the outer shape is an estimate.",
+      "code": "sns.violinplot(data=df, cut=0, inner=\"point\")",
+      "note": "Dots are real marks"
+    }
+  ],
+  "challenge": {
+    "prompt": "Draw **one violin for English**. Limit the outline to its observed scores with `cut=0`.",
+    "starter": "sns.violinplot(data=df, y=\"Math\", cut=0)",
+    "hint": "Pass English as y. The outline should run from 72 to 90.",
+    "success": "The violin spans the range of the three English marks.",
+    "check": {
+      "type": "expression",
+      "test": "'violinplot' in calls and ax.get_ylabel()=='English' and violin_extent(ax,72,90)"
+    }
+  }
+}

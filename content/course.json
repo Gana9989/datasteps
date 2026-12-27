@@ -1,0 +1,66 @@
+[
+  {
+    "id": "python",
+    "title": "Python",
+    "accent": "#3278bf",
+    "lessons": [
+      "Variables",
+      "Lists",
+      "Slicing",
+      "Loops",
+      "Functions",
+      "Dictionaries"
+    ]
+  },
+  {
+    "id": "numpy",
+    "title": "NumPy",
+    "accent": "#674be9",
+    "lessons": [
+      "Arrays",
+      "Shape",
+      "Indexing",
+      "Boolean masks",
+      "Broadcasting",
+      "Axis"
+    ]
+  },
+  {
+    "id": "pandas",
+    "title": "pandas",
+    "accent": "#bd488c",
+    "lessons": [
+      "DataFrame",
+      "Selecting",
+      "Filtering",
+      "Missing values",
+      "Groupby",
+      "Merge"
+    ]
+  },
+  {
+    "id": "matplotlib",
+    "title": "Matplotlib",
+    "accent": "#e48d24",
+    "lessons": [
+      "Figure and axes",
+      "Line",
+      "Bar",
+      "Scatter",
+      "Histogram",
+      "Labels"
+    ]
+  },
+  {
+    "id": "seaborn",
+    "title": "Seaborn",
+    "accent": "#0c9485",
+    "lessons": [
+      "Hue",
+      "Boxplot",
+      "Violin plot",
+      "Heatmap",
+      "Pairplot"
+    ]
+  }
+]

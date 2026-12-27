@@ -1,0 +1,62 @@
+{
+  "id": "dictionaries",
+  "module": "python",
+  "title": "Dictionaries",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "marks = {{dictionary}}",
+  "source": "marks",
+  "animation": "by-cell",
+  "steps": [
+    {
+      "title": "Pair keys with values",
+      "explanation": "A dictionary connects each key to a value. Here the keys are student names and the values are their Math marks.",
+      "code": "result = marks.copy()",
+      "note": "Names are|the keys"
+    },
+    {
+      "title": "Look up a name",
+      "explanation": "Put a key in square brackets to retrieve its value. Asking for Ben gives 65 without counting positions.",
+      "code": "result = marks[\"Ben\"]",
+      "note": "Find Ben|by name"
+    },
+    {
+      "title": "Update one entry",
+      "explanation": "Assign a new value to a key to replace its old value. Ava gets two extra points while the other marks stay the same.",
+      "code": "result = marks.copy()\nresult[\"Ava\"] += 2",
+      "note": "Only Ava|changes",
+      "focus": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Copy the dictionary into `result`. Increase only Mia’s Math mark by **3**.",
+    "starter": "result = marks.copy()\nresult[\"Mia\"] += 0",
+    "hint": "Use Mia’s name as the key on the left of +=.",
+    "success": "You changed a single value by key and preserved the other entries.",
+    "check": {
+      "type": "expression",
+      "test": "result == {\"Ava\":80,\"Ben\":65,\"Mia\":95} and marks[\"Mia\"]==92"
+    },
+    "focus": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ]
+  }
+}

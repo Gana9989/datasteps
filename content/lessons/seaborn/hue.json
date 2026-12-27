@@ -1,0 +1,40 @@
+{
+  "id": "hue",
+  "module": "seaborn",
+  "title": "Hue",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({{columns}})\ndf[\"Team\"] = {{teams}}",
+  "source": "df",
+  "animation": "points",
+  "steps": [
+    {
+      "title": "Start with two columns",
+      "explanation": "Seaborn can read a table directly. Give the names of the Math and Science columns to position one point per student.",
+      "code": "sns.scatterplot(data=df, x=\"Math\", y=\"Science\")",
+      "note": "A dot per student"
+    },
+    {
+      "title": "Color by team",
+      "explanation": "Set `hue` to the Team column. Ava and Mia now share a color, and the legend identifies the two teams.",
+      "code": "sns.scatterplot(data=df, x=\"Math\", y=\"Science\", hue=\"Team\")",
+      "note": "Color identifies each team"
+    },
+    {
+      "title": "Add a second clue",
+      "explanation": "Set both hue and style to Team. Shape and color now tell the same story, which helps readers distinguish the groups.",
+      "code": "sns.scatterplot(data=df, x=\"Math\", y=\"Science\", hue=\"Team\", style=\"Team\", s=100)",
+      "note": "Two ways to see a group"
+    }
+  ],
+  "challenge": {
+    "prompt": "Plot **Math** against **English**. Color the three points by **Team** using hue.",
+    "starter": "sns.scatterplot(data=df, x=\"Math\", y=\"English\")",
+    "hint": "Pass the Team column name to hue, keeping x and y unchanged.",
+    "success": "The two teammates share a color and the third student has a different one.",
+    "check": {
+      "type": "expression",
+      "test": "'scatterplot' in calls and scatter_values(ax,[80,65,92],[90,72,85]) and color_groups(ax) and ax.get_xlabel()=='Math' and ax.get_ylabel()=='English'"
+    }
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "variables": {
+    "code": "ava = 80\nava = ava + 3",
+    "prompt": "What value does ava hold now?",
+    "choices": [
+      "80",
+      "83",
+      "3"
+    ],
+    "answer": 1,
+    "why": "Python adds 3 to the stored mark of 80 and saves 83 back into ava."
+  },
+  "lists": {
+    "code": "scores = [80, 65, 92]\nscores[1]",
+    "prompt": "Which Math mark is at index 1?",
+    "choices": [
+      "80",
+      "92",
+      "65"
+    ],
+    "answer": 2,
+    "why": "Index 0 is Ava’s mark, so index 1 selects Ben’s 65."
+  },
+  "slicing": {
+    "code": "ava = [80, 75, 90]\nava[:2]",
+    "prompt": "Which values are in the slice?",
+    "choices": [
+      "80, 75",
+      "75, 90",
+      "80, 75, 90"
+    ],
+    "answer": 0,
+    "why": "The slice stops just before index 2. That leaves the first two marks."
+  },
+  "loops": {
+    "code": "total = 0\nfor mark in [80, 75]:\n    total += mark",
+    "prompt": "What is the final total?",
+    "choices": [
+      "75",
+      "155",
+      "80"
+    ],
+    "answer": 1,
+    "why": "The first pass adds 80. The second adds 75 to the running total."
+  },
+  "functions": {
+    "code": "def boost(mark):\n    return mark + 2\nboost(65)",
+    "prompt": "What does boost return for Ben?",
+    "choices": [
+      "65",
+      "2",
+      "67"
+    ],
+    "answer": 2,
+    "why": "The parameter mark receives 65. The return expression adds two."
+  },
+  "dictionaries": {
+    "code": "scores = {\"Ava\": 80, \"Ben\": 65}\nscores[\"Ben\"]",
+    "prompt": "Which value does the key select?",
+    "choices": [
+      "65",
+      "80",
+      "Ben"
+    ],
+    "answer": 0,
+    "why": "A dictionary looks up the value paired with a key. Ben is paired with 65."
+  },
+  "arrays": {
+    "code": "a = np.array([80, 65, 92])\na + 1",
+    "prompt": "Which marks increase?",
+    "choices": [
+      "First only",
+      "All three",
+      "Last only"
+    ],
+    "answer": 1,
+    "why": "NumPy adds the scalar to every element of the array."
+  },
+  "shape": {
+    "code": "a = np.array([[80, 75, 90],\n              [65, 88, 72]])\na.shape",
+    "prompt": "What is the shape of this array?",
+    "choices": [
+      "(3, 2)",
+      "(6,)",
+      "(2, 3)"
+    ],
+    "answer": 2,
+    "why": "Shape lists rows first. Two rows each contain three marks."
+  },
+  "indexing": {
+    "code": "a = np.array([[80, 75], [65, 88]])\na[1, 0]",
+    "prompt": "Which cell is selected?",
+    "choices": [
+      "65",
+      "75",
+      "88"
+    ],
+    "answer": 0,
+    "why": "Row 1 is the second row. Column 0 selects 65."
+  },
+  "boolean-masks": {
+    "code": "a = np.array([80, 65, 92])\na[a >= 80]",
+    "prompt": "Which values pass the mask?",
+    "choices": [
+      "92",
+      "80, 92",
+      "65"
+    ],
+    "answer": 1,
+    "why": "The comparison includes values equal to 80 and values above it."
+  },
+  "broadcasting": {
+    "code": "a = np.array([[80, 75], [65, 88]])\na + np.array([2, 4])",
+    "prompt": "What is the second output row?",
+    "choices": [
+      "67, 90",
+      "69, 92",
+      "67, 92"
+    ],
+    "answer": 2,
+    "why": "The same two bonuses apply to both rows. Add 2 to 65 and 4 to 88."
+  },
+  "axis": {
+    "code": "a = np.array([[80, 75], [65, 88]])\na.sum(axis=0)",
+    "prompt": "What is the first total?",
+    "choices": [
+      "145",
+      "155",
+      "163"
+    ],
+    "answer": 0,
+    "why": "Axis 0 combines rows. The first column contains 80 and 65."
+  },
+  "dataframe": {
+    "code": "df = pd.DataFrame({\"Math\": [80,65,92]})\ndf.head(2)",
+    "prompt": "How many rows appear?",
+    "choices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 1,
+    "why": "head(2) keeps the first two rows, Ava and Ben."
+  },
+  "selecting": {
+    "code": "df[[\"Math\", \"Science\"]]",
+    "prompt": "How many columns are selected?",
+    "choices": [
+      "2",
+      "1",
+      "3"
+    ],
+    "answer": 0,
+    "why": "The inner list names the two columns to keep."
+  },
+  "filtering": {
+    "code": "Science = [75, 88, 78]\n# Keep Science >= 78",
+    "prompt": "How many marks qualify?",
+    "choices": [
+      "1",
+      "3",
+      "2"
+    ],
+    "answer": 2,
+    "why": "Both 88 and 78 qualify because the boundary is inclusive."
+  },
+  "missing-values": {
+    "code": "science = pd.Series([75, None, 78])\nscience.mean()",
+    "prompt": "What mean does pandas calculate?",
+    "choices": [
+      "51",
+      "76.5",
+      "78"
+    ],
+    "answer": 1,
+    "why": "The missing entry is skipped. The mean of 75 and 78 is 76.5."
+  },
+  "groupby": {
+    "code": "Team = [\"Blue\", \"Gold\", \"Blue\"]\n# df.groupby(\"Team\").size()",
+    "prompt": "How many groups are there?",
+    "choices": [
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 0,
+    "why": "Blue appears twice, but both students belong to one group. Gold is the second group."
+  },
+  "merge": {
+    "code": "left  = [\"Ava\", \"Ben\", \"Mia\"]\nright = [\"Mia\"]\n# Left join by name",
+    "prompt": "How many students remain?",
+    "choices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 2,
+    "why": "A left join retains every student from the left table."
+  },
+  "figure-and-axes": {
+    "code": "fig, axes = plt.subplots(1, 2)",
+    "prompt": "How many plotting areas are created?",
+    "choices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 1,
+    "why": "One row with two columns makes two Axes in a single Figure."
+  },
+  "line": {
+    "code": "plt.plot([80, 75, 90], marker=\"o\")",
+    "prompt": "How many circle markers appear?",
+    "choices": [
+      "3",
+      "2",
+      "1"
+    ],
+    "answer": 0,
+    "why": "Each of the three marks gets its own circle."
+  },
+  "bar": {
+    "code": "plt.bar([\"Ava\",\"Ben\",\"Mia\"],\n        [80, 65, 92])",
+    "prompt": "Whose bar is tallest?",
+    "choices": [
+      "Ava",
+      "Ben",
+      "Mia"
+    ],
+    "answer": 2,
+    "why": "The tallest bar corresponds to the highest value, 92."
+  },
+  "scatter": {
+    "code": "plt.scatter([80, 65, 92], [75, 88, 78])",
+    "prompt": "Which point represents Ben, the second student?",
+    "choices": [
+      "80, 75",
+      "65, 88",
+      "88, 65"
+    ],
+    "answer": 1,
+    "why": "The second x value is 65 and the second y value is 88."
+  },
+  "histogram": {
+    "code": "plt.hist([65, 80, 92], bins=[60,80,100])",
+    "prompt": "How many marks fall in the second bin?",
+    "choices": [
+      "2",
+      "1",
+      "3"
+    ],
+    "answer": 0,
+    "why": "The second bin starts at 80, so it includes both 80 and 92."
+  },
+  "labels": {
+    "code": "plt.xlabel(\"Student\")\nplt.ylabel(\"Points\")",
+    "prompt": "What appears below the horizontal axis?",
+    "choices": [
+      "Points",
+      "Student",
+      "Math"
+    ],
+    "answer": 1,
+    "why": "xlabel describes the horizontal axis. ylabel describes the vertical axis."
+  },
+  "hue": {
+    "code": "Team = [\"Blue\",\"Gold\",\"Blue\"]\n# sns.scatterplot(..., hue=\"Team\")",
+    "prompt": "How many team colors are needed?",
+    "choices": [
+      "1",
+      "3",
+      "2"
+    ],
+    "answer": 2,
+    "why": "The two Blue students share a color. The Gold student gets a different color."
+  },
+  "boxplot": {
+    "code": "Math = [80, 65, 92]\n# sns.boxplot(y=Math)",
+    "prompt": "Where is the median line?",
+    "choices": [
+      "80",
+      "65",
+      "92"
+    ],
+    "answer": 0,
+    "why": "Put the values in order. The middle of 65, 80 and 92 is 80."
+  },
+  "violin-plot": {
+    "code": "sns.violinplot(y=[90,72,85], cut=0)",
+    "prompt": "What is the lowest value of the outline?",
+    "choices": [
+      "85",
+      "72",
+      "0"
+    ],
+    "answer": 1,
+    "why": "With cut set to zero, the outline stops at the observed minimum of 72."
+  },
+  "heatmap": {
+    "code": "sns.heatmap(df, annot=True)\n# 3 students × 3 subjects",
+    "prompt": "How many values get labels?",
+    "choices": [
+      "3",
+      "6",
+      "9"
+    ],
+    "answer": 2,
+    "why": "Each of the nine cells receives one numeric annotation."
+  },
+  "pairplot": {
+    "code": "sns.pairplot(df, vars=[\"Math\",\"English\"])",
+    "prompt": "How many panels are in the full grid?",
+    "choices": [
+      "4",
+      "2",
+      "6"
+    ],
+    "answer": 0,
+    "why": "Two variables make a two-by-two grid with two diagonal panels."
+  }
+}

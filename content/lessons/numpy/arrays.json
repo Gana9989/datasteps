@@ -1,0 +1,41 @@
+{
+  "id": "arrays",
+  "module": "numpy",
+  "title": "Arrays",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import numpy as np\n\nscores = {{math}}",
+  "source": "scores",
+  "headers": "students",
+  "animation": "by-cell",
+  "steps": [
+    {
+      "title": "Build an array",
+      "explanation": "An array stores values together so NumPy can work on them at once. Pass the three Math marks to `np.array` and notice that their order stays the same.",
+      "code": "result = np.array(scores)",
+      "note": "List in,|array out"
+    },
+    {
+      "title": "Add to every entry",
+      "explanation": "The plus sign applies to every element in a numeric array. Adding one raises all three marks together.",
+      "code": "marks = np.array(scores)\nresult = marks + 1",
+      "note": "One point|for everyone"
+    },
+    {
+      "title": "Scale the marks",
+      "explanation": "Each mark is out of 100. Dividing the array by 100 turns every score into a fraction of the maximum.",
+      "code": "marks = np.array(scores)\nresult = marks / 100",
+      "note": "Out of one"
+    }
+  ],
+  "challenge": {
+    "prompt": "Make a NumPy array from `scores`. Subtract **2** from every element and store the array in `result`.",
+    "starter": "marks = np.array(scores)\nresult = marks",
+    "hint": "Subtract two from the whole array in one expression.",
+    "success": "You applied subtraction to three elements with one operation.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,np.ndarray) and np.array_equal(result,[78,63,90])"
+    }
+  }
+}

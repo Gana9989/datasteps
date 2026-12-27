@@ -1,0 +1,74 @@
+{
+  "id": "axis",
+  "module": "numpy",
+  "title": "Axis",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import numpy as np\n\nmarks = np.array({{matrix}})",
+  "source": "marks",
+  "animation": "by-cell",
+  "headers": "subjects",
+  "rows": "students",
+  "steps": [
+    {
+      "title": "Combine the whole grid",
+      "explanation": "Without an axis, `sum` combines every cell. One number now represents all nine marks.",
+      "code": "result = marks.sum()",
+      "note": "Every mark|counts",
+      "animation": "reduce",
+      "focus": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      ]
+    },
+    {
+      "title": "Sum down the rows",
+      "explanation": "With `axis=0`, NumPy combines the rows and leaves one value per column. Math, Science and English each get a total.",
+      "code": "result = marks.sum(axis=0)",
+      "note": "One total|per subject",
+      "animation": "columns",
+      "outHeaders": [
+        "Math",
+        "Science",
+        "English"
+      ]
+    },
+    {
+      "title": "Sum across columns",
+      "explanation": "With `axis=1`, NumPy combines columns within each row. That leaves one total for each student.",
+      "code": "result = marks.sum(axis=1)",
+      "note": "One total|per student",
+      "animation": "rows",
+      "outHeaders": [
+        "Ava",
+        "Ben",
+        "Mia"
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Find the **mean mark for each student** across all three subjects. Use `mean` and set the axis in your code.",
+    "starter": "result = marks.mean(axis=0)",
+    "hint": "Collapse the subject columns while keeping each student’s row.",
+    "success": "You averaged across columns, leaving three student means.",
+    "check": {
+      "type": "expression",
+      "test": "'mean' in calls and np.shape(result)==(3,) and np.allclose(result,base.mean(axis=1))"
+    },
+    "animation": "rows",
+    "outHeaders": [
+      "Ava",
+      "Ben",
+      "Mia"
+    ]
+  }
+}

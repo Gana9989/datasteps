@@ -1,0 +1,102 @@
+{
+  "missing-values": [
+    [
+      false,
+      "result = df.fillna({\"Science\": 88})\nresult.loc[0, \"Science\"] = 75.5"
+    ],
+    [
+      true,
+      "result = df.fillna(88)"
+    ]
+  ],
+  "filtering": [
+    [
+      true,
+      "result = df[df.Science.ge(78)]"
+    ],
+    [
+      true,
+      "result = df.query(\"Science >= 78\",engine=\"python\")"
+    ],
+    [
+      false,
+      "result = df[df.Science>=75]"
+    ]
+  ],
+  "shape": [
+    [
+      true,
+      "result = marks.ravel()"
+    ],
+    [
+      true,
+      "result = marks.flatten()"
+    ],
+    [
+      false,
+      "result = marks.reshape(1, 9)"
+    ]
+  ],
+  "boolean-masks": [
+    [
+      true,
+      "mask = np.less(marks,80)\nresult = marks[mask]"
+    ],
+    [
+      false,
+      "result = marks[marks<=80]"
+    ]
+  ],
+  "loops": [
+    [
+      false,
+      "for x in scores:\n    pass\nresult=[85,70,97]"
+    ]
+  ],
+  "axis": [
+    [
+      true,
+      "result = np.mean(marks,1)"
+    ],
+    [
+      false,
+      "result = marks.mean(axis=0)"
+    ]
+  ],
+  "labels": [
+    [
+      false,
+      "plt.bar(names[::-1], math)\nplt.title(\"Math marks\")\nplt.xlabel(\"Student\")\nplt.ylabel(\"Points\")"
+    ]
+  ],
+  "pairplot": [
+    [
+      false,
+      "sns.pairplot(df, diag_kind=\"hist\", vars=[\"English\", \"Math\"])"
+    ]
+  ],
+  "heatmap": [
+    [
+      false,
+      "sns.heatmap(df,annot=True,vmin=0,vmax=95)"
+    ]
+  ],
+  "line": [
+    [
+      false,
+      "plt.plot(subjects, mia, marker=\"o\",linestyle=\"None\")"
+    ]
+  ],
+  "merge": [
+    [
+      true,
+      "other=other.head(1)\nresult = pd.merge(df,other,on=\"Student\",how=\"left\")"
+    ]
+  ],
+  "indexing": [
+    [
+      true,
+      "result = marks[..., 2]"
+    ]
+  ]
+}

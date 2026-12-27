@@ -1,0 +1,41 @@
+{
+  "id": "lists",
+  "module": "python",
+  "title": "Lists",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "scores = {{math}}",
+  "source": "scores",
+  "headers": "index",
+  "animation": "by-cell",
+  "steps": [
+    {
+      "title": "Keep marks in order",
+      "explanation": "A list holds several values between square brackets. These Math marks belong to Ava, Ben and Mia, in that order.",
+      "code": "result = scores.copy()",
+      "note": "One list,|three marks"
+    },
+    {
+      "title": "Find a position",
+      "explanation": "Python starts counting at zero. Index **1** picks the second mark, which belongs to Ben.",
+      "code": "result = scores[1]",
+      "note": "Start at zero"
+    },
+    {
+      "title": "Add an item",
+      "explanation": "Use `append` to put one value at the end of a list. Here we copy the Math list first, then add Ava’s Science mark.",
+      "code": "result = scores.copy()\nresult.append(75)",
+      "note": "One more|at the end"
+    }
+  ],
+  "challenge": {
+    "prompt": "Copy `scores` and append Ben’s Science mark, **88**. Keep the original Math list unchanged.",
+    "starter": "result = scores.copy()\nresult.append(0)",
+    "hint": "Call append on the copy. The new value should come after 92.",
+    "success": "Your new list has four items and the original still has three.",
+    "check": {
+      "type": "expression",
+      "test": "scores == [80,65,92] and result == [80,65,92,88] and 'append' in calls"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "missing-values",
+  "module": "pandas",
+  "title": "Missing values",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\ndf = pd.DataFrame({{records}})\ndf.loc[1, \"Science\"] = None",
+  "source": "df",
+  "animation": "table",
+  "steps": [
+    {
+      "title": "Spot a missing mark",
+      "explanation": "Imagine Ben’s Science score hasn’t arrived. We temporarily mark it as missing, then use `isna` to locate the gap.",
+      "code": "result = df.isna()",
+      "note": "True marks|the gap"
+    },
+    {
+      "title": "Drop incomplete rows",
+      "explanation": "Calling `dropna` removes rows with a missing value. Notice that this removes Ben’s other marks too.",
+      "code": "result = df.dropna()",
+      "note": "A whole row|is removed",
+      "animation": "filter-row"
+    },
+    {
+      "title": "Fill one gap",
+      "explanation": "Here we fill the missing Science value with the mean of the two known scores. The 76.5 is an estimate, so keep the original data too.",
+      "code": "avg = df[\"Science\"].mean()\nresult = df.fillna({\"Science\": avg})",
+      "note": "An estimate,|not a score"
+    }
+  ],
+  "challenge": {
+    "prompt": "A teacher confirms Ben’s Science mark was **88**. Fill just the missing value and keep all three rows in `result`.",
+    "starter": "result = df.fillna({\"Science\": 0})",
+    "hint": "Use a dictionary with Science as the key and the confirmed score as its value.",
+    "success": "You restored Ben’s missing mark without losing a row.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,pd.DataFrame) and result.columns.equals(reference.columns) and result.index.equals(reference.index) and not result.isna().any().any() and result.eq(reference).all().all()"
+    }
+  }
+}

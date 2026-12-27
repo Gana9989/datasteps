@@ -1,0 +1,51 @@
+{
+  "id": "functions",
+  "module": "python",
+  "title": "Functions",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "scores = {{math}}",
+  "source": "scores",
+  "headers": "students",
+  "animation": "by-cell",
+  "steps": [
+    {
+      "title": "Define a rule",
+      "explanation": "A function packages a calculation under a name. Calling `boost` with Ava’s mark sends 80 in and returns 82.",
+      "code": "def boost(mark):\n    return mark + 2\n\nresult = boost(scores[0])",
+      "note": "In goes 80,|out comes 82",
+      "focus": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "title": "Reuse the function",
+      "explanation": "Call the same function with another value. The parameter `mark` now holds Ben’s 65, and the same rule returns 67.",
+      "code": "def boost(mark):\n    return mark + 2\n\nresult = boost(scores[1])",
+      "note": "A different|input",
+      "focus": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "title": "Pass a second input",
+      "explanation": "Add a parameter for the number of extra points. A list comprehension calls the function for each mark and collects the answers.",
+      "code": "def boost(mark, points):\n    return mark + points\n\nresult = [boost(x, 3) for x in scores]",
+      "note": "One rule for|every student"
+    }
+  ],
+  "challenge": {
+    "prompt": "Make `boost(mark)` return the mark plus **4**. Use it on each score to build `result`.",
+    "starter": "def boost(mark):\n    return mark\n\nresult = [boost(x) for x in scores]",
+    "hint": "The return line decides what comes back. Add four to its parameter.",
+    "success": "Your function works on all three scores and on new values.",
+    "check": {
+      "type": "expression",
+      "test": "'boost' in calls and boost(12)==16 and boost(50)==54 and result==[84,69,96]"
+    }
+  }
+}

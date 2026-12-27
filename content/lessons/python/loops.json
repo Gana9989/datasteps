@@ -1,0 +1,55 @@
+{
+  "id": "loops",
+  "module": "python",
+  "title": "Loops",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "scores = {{math}}",
+  "source": "scores",
+  "headers": "students",
+  "animation": "loop",
+  "steps": [
+    {
+      "title": "Visit each student",
+      "explanation": "A `for` loop visits the Math marks one at a time. On each pass, `score` holds the current number and we append it to the output.",
+      "code": "result = []\nfor score in scores:\n    result.append(score)",
+      "note": "One pass|per mark"
+    },
+    {
+      "title": "Change each mark",
+      "explanation": "The indented line runs once per mark. Adding two inside the loop gives every student the same bonus.",
+      "code": "result = []\nfor score in scores:\n    result.append(score + 2)",
+      "note": "Add two|each time"
+    },
+    {
+      "title": "Keep a running total",
+      "explanation": "Start with zero and add each mark to the total. Saving each subtotal shows how the sum grows from 80 to 237.",
+      "code": "total = 0\nresult = []\nfor score in scores:\n    total += score\n    result.append(total)",
+      "note": "80, then 145,|then 237",
+      "focus": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use a `for` loop to give all three students **5** extra Math points. Append the adjusted marks to `result`.",
+    "starter": "result = []\nfor score in scores:\n    result.append(score)",
+    "hint": "Put the addition inside append so it happens on every pass.",
+    "success": "You applied one instruction to every mark in the list.",
+    "check": {
+      "type": "expression",
+      "test": "loop_append and result == [85,70,97]"
+    }
+  }
+}

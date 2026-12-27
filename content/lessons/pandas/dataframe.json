@@ -1,0 +1,40 @@
+{
+  "id": "dataframe",
+  "module": "pandas",
+  "title": "DataFrame",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\nrecords = {{records}}",
+  "source": "records",
+  "animation": "table",
+  "steps": [
+    {
+      "title": "Build a table",
+      "explanation": "A DataFrame gives each field a column and each student a row. The keys in `records` become the column headings.",
+      "code": "result = pd.DataFrame(records)",
+      "note": "Keys become|columns"
+    },
+    {
+      "title": "Preview a few rows",
+      "explanation": "Use `head` to inspect the first rows of a table. Asking for two rows keeps Ava and Ben.",
+      "code": "df = pd.DataFrame(records)\nresult = df.head(2)",
+      "note": "Read from|the top"
+    },
+    {
+      "title": "Use names as labels",
+      "explanation": "Each row starts with a numbered index. Move the Student column into the index so you can refer to rows by name.",
+      "code": "df = pd.DataFrame(records)\nresult = df.set_index(\"Student\")",
+      "note": "Names label|the rows"
+    }
+  ],
+  "challenge": {
+    "prompt": "Build a DataFrame from `records`. Use `tail` to keep just the **last two** student rows with their original indexes.",
+    "starter": "df = pd.DataFrame(records)\nresult = df.tail(1)",
+    "hint": "The number inside tail controls how many rows you keep from the bottom.",
+    "success": "Your preview contains Ben and Mia with their original row labels.",
+    "check": {
+      "type": "expression",
+      "test": "'tail' in calls and result.equals(reference.tail(2))"
+    }
+  }
+}

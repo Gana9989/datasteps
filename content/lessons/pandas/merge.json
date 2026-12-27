@@ -1,0 +1,41 @@
+{
+  "id": "merge",
+  "module": "pandas",
+  "title": "Merge",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\ndf = pd.DataFrame({{mathTable}})\nother = pd.DataFrame({{englishTable}})",
+  "source": "df",
+  "animation": "merge",
+  "extraSource": "other",
+  "steps": [
+    {
+      "title": "Match by name",
+      "explanation": "These two tables list students in different orders. Merging on Student pairs the Math and English marks by name.",
+      "code": "result = df.merge(other, on=\"Student\")",
+      "note": "Match names,|not positions"
+    },
+    {
+      "title": "Keep shared names",
+      "explanation": "Remove one English record for this example. The default inner merge only keeps students who appear in both tables.",
+      "code": "other = other.head(2)\nresult = df.merge(other, on=\"Student\")",
+      "note": "Both tables|must match"
+    },
+    {
+      "title": "Preserve the left side",
+      "explanation": "A left merge retains every student in the Math table. Where English has no match, pandas displays a missing value.",
+      "code": "other = other.head(2)\nresult = df.merge(other, on=\"Student\", how=\"left\")",
+      "note": "Keep the left|table intact"
+    }
+  ],
+  "challenge": {
+    "prompt": "Keep only the first row of `other`. Use a **left merge** on Student to keep all Math rows, with two English marks missing.",
+    "starter": "other = other.head(1)\nresult = df.merge(other, on=\"Student\")",
+    "hint": "Set how to left in the merge. Only Mia has a matching English mark.",
+    "success": "A left merge preserved all three Math records and marked two gaps.",
+    "check": {
+      "type": "expression",
+      "test": "'merge' in calls and result.equals(reference[[\"Student\",\"Math\"]].merge(reference.loc[[2],[\"Student\",\"English\"]],on=\"Student\",how=\"left\"))"
+    }
+  }
+}

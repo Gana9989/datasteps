@@ -1,0 +1,41 @@
+{
+  "id": "labels",
+  "module": "matplotlib",
+  "title": "Labels",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nnames = {{names}}\nmath = {{math}}",
+  "source": "math",
+  "animation": "labels",
+  "headers": "students",
+  "steps": [
+    {
+      "title": "Name the chart",
+      "explanation": "A title tells readers what they are comparing. Put the subject above the bars so the highest value has context.",
+      "code": "plt.bar(names, math)\nplt.title(\"Math marks\")",
+      "note": "Name the comparison"
+    },
+    {
+      "title": "Describe the scales",
+      "explanation": "The x label explains the categories. The y label gives the unit and the maximum possible score.",
+      "code": "plt.bar(names, math)\nplt.title(\"Math marks\")\nplt.xlabel(\"Student\")\nplt.ylabel(\"Points out of 100\")",
+      "note": "Labels give context"
+    },
+    {
+      "title": "Print the exact values",
+      "explanation": "Save the bars returned by the plotting call. Passing them to `bar_label` places a number above each one.",
+      "code": "bars = plt.bar(names, math)\nplt.title(\"Math marks\")\nplt.ylim(0, 110)\nplt.bar_label(bars, padding=3)",
+      "note": "Read the exact scores"
+    }
+  ],
+  "challenge": {
+    "prompt": "Keep the Math bars. Set the title to **Math marks**, the x label to **Student** and the y label to **Points**.",
+    "starter": "plt.bar(names, math)\nplt.title(\"Marks\")\nplt.xlabel(\"\")\nplt.ylabel(\"\")",
+    "hint": "Use title, xlabel and ylabel. Check capitalization and spacing.",
+    "success": "Both axes and the title explain what the bars represent.",
+    "check": {
+      "type": "expression",
+      "test": "bar_values(ax,[80,65,92]) and ticks(ax)==['Ava','Ben','Mia'] and ax.get_title()=='Math marks' and ax.get_xlabel()=='Student' and ax.get_ylabel()=='Points'"
+    }
+  }
+}

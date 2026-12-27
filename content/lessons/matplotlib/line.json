@@ -1,0 +1,43 @@
+{
+  "id": "line",
+  "module": "matplotlib",
+  "title": "Line",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import matplotlib.pyplot as plt\n\nsubjects = {{subjects}}\nava = {{ava}}\nben = {{ben}}\nmia = {{mia}}",
+  "source": "ava",
+  "animation": "line",
+  "headers": "subjects",
+  "steps": [
+    {
+      "title": "Connect the marks",
+      "explanation": "A line joins points in the order you supply them. This line follows Ava’s three subjects in table order, with the mark setting each point’s height.",
+      "code": "plt.plot(subjects, ava)",
+      "note": "Ava’s three marks"
+    },
+    {
+      "title": "Show the observations",
+      "explanation": "Circle markers show the three actual observations. The connecting segments help your eyes follow the order of the subjects.",
+      "code": "plt.plot(subjects, ava, marker=\"o\")",
+      "note": "Mark each observation"
+    },
+    {
+      "title": "Compare two lines",
+      "explanation": "Plot a second student on the same axes. The legend links the two colors to their names.",
+      "code": "plt.plot(subjects, ava, \"o-\", label=\"Ava\")\nplt.plot(subjects, ben, \"o-\", label=\"Ben\")\nplt.legend()",
+      "note": "Two students, one scale",
+      "extraSource": "ben"
+    }
+  ],
+  "challenge": {
+    "prompt": "Plot **Mia’s** three marks against the subjects. Put a **circle marker** at every value.",
+    "starter": "plt.plot(subjects, ava, marker=\"s\")",
+    "hint": "Use mia for the heights and the letter o for round markers.",
+    "success": "Your line connects Mia’s three marks in subject order.",
+    "check": {
+      "type": "expression",
+      "test": "len(ax.lines)==1 and list(ax.lines[0].get_xdata())==subjects and list(ax.lines[0].get_ydata())==[92,78,85] and ax.lines[0].get_marker()==\"o\" and ax.lines[0].get_linestyle()!=\"None\""
+    },
+    "source": "mia"
+  }
+}

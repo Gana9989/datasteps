@@ -1,0 +1,57 @@
+{
+  "id": "indexing",
+  "module": "numpy",
+  "title": "Indexing",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import numpy as np\n\nmarks = np.array({{matrix}})",
+  "source": "marks",
+  "animation": "by-cell",
+  "headers": "subjects",
+  "rows": "students",
+  "steps": [
+    {
+      "title": "Find one cell",
+      "explanation": "Give NumPy a row number followed by a column number. Both start at zero, so `[1, 0]` finds Ben’s Math score.",
+      "code": "result = marks[1, 0]",
+      "note": "Row 1,|column 0"
+    },
+    {
+      "title": "Pick a student",
+      "explanation": "The colon means every position along that dimension. Fixing row zero and keeping every column gives all of Ava’s marks.",
+      "code": "result = marks[0, :]",
+      "note": "Ava’s row",
+      "outHeaders": [
+        "Math",
+        "Science",
+        "English"
+      ]
+    },
+    {
+      "title": "Pick a subject",
+      "explanation": "Keep all rows and fix the column at one. The output lists Science marks in student order.",
+      "code": "result = marks[:, 1]",
+      "note": "Science goes|down a column",
+      "outHeaders": [
+        "Ava",
+        "Ben",
+        "Mia"
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Select every student's **English** score with one array index. Store the three scores in `result` in student order.",
+    "starter": "result = marks[:, 0]",
+    "hint": "Keep all rows with a colon. English is the third column, at index 2.",
+    "success": "You selected a full column with a single index.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,np.ndarray) and np.array_equal(result,base[:,2]) and indexed_marks"
+    },
+    "outHeaders": [
+      "Ava",
+      "Ben",
+      "Mia"
+    ]
+  }
+}

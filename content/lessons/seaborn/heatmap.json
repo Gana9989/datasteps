@@ -1,0 +1,40 @@
+{
+  "id": "heatmap",
+  "module": "seaborn",
+  "title": "Heatmap",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({{columns}})\ndf.index = {{names}}",
+  "source": "df",
+  "animation": "heatmap",
+  "steps": [
+    {
+      "title": "Turn numbers into colors",
+      "explanation": "Each colored rectangle corresponds to one mark. Use the color scale on the right to see which marks are higher.",
+      "code": "sns.heatmap(df, cmap=\"YlGnBu\")",
+      "note": "One color per mark"
+    },
+    {
+      "title": "Show numbers too",
+      "explanation": "Annotations print the values inside each cell. The format `d` displays these integer marks without decimal places.",
+      "code": "sns.heatmap(df, cmap=\"YlGnBu\", annot=True, fmt=\"d\")",
+      "note": "Read the exact values"
+    },
+    {
+      "title": "Fix the color scale",
+      "explanation": "Set the limits to 0 and 100, the full scoring range. Now the colors look more alike because our marks occupy only part of that range.",
+      "code": "sns.heatmap(df, annot=True, fmt=\"d\", vmin=0, vmax=100, cmap=\"YlGnBu\")",
+      "note": "A consistent scale"
+    }
+  ],
+  "challenge": {
+    "prompt": "Display all **nine marks** as numbers in the heatmap. Set the color scale from **0 to 100**.",
+    "starter": "sns.heatmap(df, cmap=\"YlGnBu\", annot=False)",
+    "hint": "Use annot to show values, then set vmin and vmax for the color limits.",
+    "success": "Every cell has its number and the scale covers the full scoring range.",
+    "check": {
+      "type": "expression",
+      "test": "'heatmap' in calls and annotated(ax,base) and ax.collections[0].get_clim()==(0,100)"
+    }
+  }
+}

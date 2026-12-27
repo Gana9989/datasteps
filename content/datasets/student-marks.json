@@ -1,0 +1,34 @@
+{
+  "students": [
+    "Ava",
+    "Ben",
+    "Mia"
+  ],
+  "subjects": [
+    "Math",
+    "Science",
+    "English"
+  ],
+  "marks": [
+    [
+      80,
+      75,
+      90
+    ],
+    [
+      65,
+      88,
+      72
+    ],
+    [
+      92,
+      78,
+      85
+    ]
+  ],
+  "teams": [
+    "Blue",
+    "Gold",
+    "Blue"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "shape",
+  "module": "numpy",
+  "title": "Shape",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import numpy as np\n\nmarks = np.array({{matrix}})",
+  "source": "marks",
+  "animation": "by-cell",
+  "headers": "subjects",
+  "rows": "students",
+  "steps": [
+    {
+      "title": "Count rows and columns",
+      "explanation": "The shape of a rectangular array gives its row count and column count. Each of our three students has three subject marks.",
+      "code": "result = marks.shape",
+      "note": "Rows first,|then columns",
+      "focus": [
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "outHeaders": [
+        "rows",
+        "columns"
+      ]
+    },
+    {
+      "title": "Flatten the grid",
+      "explanation": "A reshape changes how the same values are arranged. The number **9** puts all nine marks into one row, in reading order.",
+      "code": "result = marks.reshape(1, 9)",
+      "note": "Same nine|values",
+      "animation": "reshape"
+    },
+    {
+      "title": "Infer the length",
+      "explanation": "A dimension of **-1** tells NumPy to calculate the missing size. With one column and nine values, the result needs nine rows.",
+      "code": "result = marks.reshape(-1, 1)",
+      "note": "Nine rows,|one column",
+      "animation": "reshape"
+    }
+  ],
+  "challenge": {
+    "prompt": "Reshape the marks into a **one-dimensional** array with nine entries. Keep the original reading order.",
+    "starter": "result = marks.reshape(3, 3)",
+    "hint": "Pass just one size to reshape. A 1 × 9 grid still has two dimensions.",
+    "success": "The new shape is (9,) and all the values stayed in order.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,np.ndarray) and np.array_equal(result,base.ravel()) and bool(calls & {'reshape','flatten','ravel','squeeze'})"
+    },
+    "animation": "reshape"
+  }
+}

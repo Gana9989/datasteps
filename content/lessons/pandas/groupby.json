@@ -1,0 +1,40 @@
+{
+  "id": "groupby",
+  "module": "pandas",
+  "title": "Groupby",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\ndf = pd.DataFrame({{records}})\ndf[\"Team\"] = {{teams}}",
+  "source": "df",
+  "animation": "group",
+  "steps": [
+    {
+      "title": "Split into teams",
+      "explanation": "Imagine Ava and Mia are on Blue and Ben is on Gold. Grouping by Team and calling `size` counts the students in each team.",
+      "code": "result = df.groupby(\"Team\").size()",
+      "note": "Two groups|from three rows"
+    },
+    {
+      "title": "Summarize a column",
+      "explanation": "Select Math within each group and take the mean. Ava and Mia’s scores become 86, while Gold keeps Ben’s 65.",
+      "code": "result = df.groupby(\"Team\")[\"Math\"].mean()",
+      "note": "One mean|per team"
+    },
+    {
+      "title": "Compare several subjects",
+      "explanation": "Select a list of columns after grouping. Pandas computes each subject’s mean separately within each team.",
+      "code": "teams = df.groupby(\"Team\")\nresult = teams[[\"Math\", \"Science\"]].mean()",
+      "note": "One row|per team"
+    }
+  ],
+  "challenge": {
+    "prompt": "Group by **Team** and find the highest **English** mark in each team. Return a Series indexed by team.",
+    "starter": "result = df.groupby(\"Team\")[\"English\"].mean()",
+    "hint": "Use max on the grouped English column. Blue should have one value for two students.",
+    "success": "You found the highest English score in each team.",
+    "check": {
+      "type": "expression",
+      "test": "'groupby' in calls and isinstance(result,pd.Series) and result.sort_index().equals(pd.Series([90,72],index=[\"Blue\",\"Gold\"]))"
+    }
+  }
+}

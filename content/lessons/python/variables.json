@@ -1,0 +1,62 @@
+{
+  "id": "variables",
+  "module": "python",
+  "title": "Variables",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "math = {{math}}",
+  "source": "math",
+  "headers": "students",
+  "animation": "by-cell",
+  "caption": "Math marks",
+  "steps": [
+    {
+      "title": "Give a value a name",
+      "explanation": "Ava scored 80 in Math. Python counts from zero, so `math[0]` picks her mark first. The equals sign saves it under the name `ava`.",
+      "code": "ava = math[0]\nresult = ava",
+      "note": "Ava’s mark|has a name!",
+      "focus": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "title": "Use the stored value",
+      "explanation": "A variable can go into a calculation. Add three to Ava’s mark and watch the new value appear below.",
+      "code": "ava = math[0]\nbonus = 3\nresult = ava + bonus",
+      "note": "80 plus 3",
+      "focus": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "title": "Update a variable",
+      "explanation": "Python evaluates the right side first. Here it adds five to Ben’s 65, then stores the new mark back in `ben`.",
+      "code": "ben = math[1]\nben = ben + 5\nresult = ben",
+      "note": "Same name,|new value",
+      "focus": [
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Store Mia’s Math mark in `mia`. Add **4** to it and save the new mark in `result`.",
+    "starter": "mia = math[0]\nresult = mia + 0",
+    "hint": "Mia is third, so use index 2. Add four to the stored mark.",
+    "success": "You gave Mia’s mark a name and used it to calculate 96.",
+    "check": {
+      "type": "expression",
+      "test": "mia == 92 and result == 96"
+    },
+    "focus": [
+      [
+        2
+      ]
+    ]
+  }
+}

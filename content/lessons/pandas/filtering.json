@@ -1,0 +1,41 @@
+{
+  "id": "filtering",
+  "module": "pandas",
+  "title": "Filtering",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\ndf = pd.DataFrame({{records}})",
+  "source": "df",
+  "animation": "filter-row",
+  "steps": [
+    {
+      "title": "Build a row mask",
+      "explanation": "Compare the Math column with 80. The result contains one Boolean for each student, and Ben’s row is the only False.",
+      "code": "result = df[\"Math\"] >= 80",
+      "note": "One decision|per row",
+      "animation": "table"
+    },
+    {
+      "title": "Keep entire rows",
+      "explanation": "Place the condition inside the DataFrame brackets. Ava and Mia keep all their subject marks because they passed the Math test.",
+      "code": "keep = df[\"Math\"] >= 80\nresult = df[keep]",
+      "note": "Only matches|move down"
+    },
+    {
+      "title": "Narrow the selection",
+      "explanation": "Use the ampersand to require two conditions at once. Ava is the only student who scored at least 80 in Math and at least 90 in English.",
+      "code": "keep = (df[\"Math\"] >= 80) & (df[\"English\"] >= 90)\nresult = df[keep]",
+      "note": "Both must|be true"
+    }
+  ],
+  "challenge": {
+    "prompt": "Keep every row where **Science is at least 78**. Include all columns and leave the original indexes in place.",
+    "starter": "result = df[df[\"Science\"] > 78]",
+    "hint": "Mia scored exactly 78. Include values equal to the cutoff as well.",
+    "success": "Ben and Mia met the Science cutoff, including the boundary value.",
+    "check": {
+      "type": "expression",
+      "test": "isinstance(result,pd.DataFrame) and result.equals(reference[reference.Science>=78])"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "pairplot",
+  "module": "seaborn",
+  "title": "Pairplot",
+  "dataset": "student-marks",
+  "visual": "chart",
+  "setup": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({{columns}})",
+  "source": "df",
+  "animation": "panels",
+  "steps": [
+    {
+      "title": "Compare two subjects",
+      "explanation": "Each diagonal panel is a histogram for one subject. Each off-diagonal panel is a scatter plot of the two subjects with the axes swapped.",
+      "code": "sns.pairplot(df, diag_kind=\"hist\", vars=[\"Math\", \"Science\"])",
+      "note": "Read across, then down"
+    },
+    {
+      "title": "Add another subject",
+      "explanation": "Three numeric columns produce a three-by-three grid. Read the column for x and the row for y to identify each comparison.",
+      "code": "sns.pairplot(df, diag_kind=\"hist\")",
+      "note": "Three subjects, nine panels"
+    },
+    {
+      "title": "Remove mirror images",
+      "explanation": "The upper triangle repeats pairs with their axes swapped. Set `corner=True` to keep just the diagonal and the lower triangle.",
+      "code": "sns.pairplot(df, diag_kind=\"hist\", corner=True)",
+      "note": "Six distinct panels"
+    }
+  ],
+  "challenge": {
+    "prompt": "Make a **full two-by-two** pairplot for **Math and English**, in that order. Use histograms along the diagonal.",
+    "starter": "sns.pairplot(df, diag_kind=\"hist\", vars=[\"Math\", \"Science\"])",
+    "hint": "Pass Math and English as the two names in vars. Leave corner off.",
+    "success": "You used a pairplot to compare Math with English in both directions.",
+    "check": {
+      "type": "expression",
+      "test": "'pairplot' in calls and len(fig.axes)==6 and [a.get_xlabel() for a in fig.axes[2:4]]==['Math','English'] and scatter_values(fig.axes[2],[80,65,92],[90,72,85]) and all(len(a.patches)>0 for a in fig.axes[4:])"
+    }
+  }
+}

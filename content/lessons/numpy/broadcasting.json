@@ -1,0 +1,69 @@
+{
+  "id": "broadcasting",
+  "module": "numpy",
+  "title": "Broadcasting",
+  "dataset": "student-marks",
+  "visual": "array-add",
+  "steps": [
+    {
+      "title": "What is broadcasting?",
+      "explanation": "Imagine giving every student a few extra points in each subject. With **broadcasting**, NumPy adds one row of `bonus` points to every row of `marks`.",
+      "bonus": [
+        5,
+        3,
+        2
+      ],
+      "animation": "by-row",
+      "code": "bonus = np.array([5, 3, 2])\nresult = marks + bonus\nprint(result)",
+      "note": "Same bonus,|every row!"
+    },
+    {
+      "title": "Line up the shapes",
+      "explanation": "`marks` has shape (3, 3) and `bonus` has shape (3,). NumPy matches dimensions from the right, so the three bonuses line up with the three subjects. Matching dimensions must be equal or one of them must be 1.",
+      "bonus": [
+        5,
+        3,
+        2
+      ],
+      "animation": "by-column",
+      "code": "bonus = np.array([5, 3, 2])\nprint(marks.shape, bonus.shape)\nresult = marks + bonus",
+      "note": "One value|per subject"
+    },
+    {
+      "title": "Stretch one row to fit",
+      "explanation": "NumPy treats the missing first dimension of `bonus` as 1. It can reuse that row for all three students without copying the data. Run `np.broadcast_to` to see the expanded view.",
+      "bonus": [
+        5,
+        3,
+        2
+      ],
+      "animation": "expand",
+      "code": "bonus = np.array([5, 3, 2])\nview = np.broadcast_to(bonus, marks.shape)\nprint(view)\nresult = marks + view",
+      "note": "A view,|no copies!"
+    },
+    {
+      "title": "Add matching cells",
+      "explanation": "Ava’s Math mark becomes **85** because 80 + 5 = 85. Follow each pair of cells to see how the rest of `result` fills up. Try changing the first bonus and run the code to see which marks change.",
+      "bonus": [
+        5,
+        3,
+        2
+      ],
+      "animation": "by-cell",
+      "code": "bonus = np.array([5, 3, 2])\nresult = marks + bonus\nprint(result)",
+      "note": "Watch each|pair add up!"
+    }
+  ],
+  "challenge": {
+    "prompt": "Add **2** points for Math, **4** for Science and **1** for English to every student's marks. Use a single row of bonuses and save your answer in `result`.",
+    "starter": "bonus = np.array([0, 0, 0])\nresult = marks + bonus\nprint(result)",
+    "check": {
+      "type": "add-by-column",
+      "values": [
+        2,
+        4,
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "selecting",
+  "module": "pandas",
+  "title": "Selecting",
+  "dataset": "student-marks",
+  "visual": "grid",
+  "setup": "import pandas as pd\n\ndf = pd.DataFrame({{records}})",
+  "source": "df",
+  "animation": "table",
+  "steps": [
+    {
+      "title": "Select a single column",
+      "explanation": "Putting one column name in brackets gives a Series. Its index still points back to the original rows.",
+      "code": "result = df[\"Science\"]",
+      "note": "One column|with its index"
+    },
+    {
+      "title": "Keep columns together",
+      "explanation": "A list of names inside the brackets returns a DataFrame. This time every Math mark stays beside its student’s name.",
+      "code": "result = df[[\"Student\", \"Math\"]]",
+      "note": "Two columns,|same rows"
+    },
+    {
+      "title": "Choose rows and columns",
+      "explanation": "With `loc`, the first selector picks row labels and the second picks columns. The label range 0 through 1 includes both endpoints.",
+      "code": "result = df.loc[0:1, [\"Student\", \"English\"]]",
+      "note": "Both ends|included"
+    }
+  ],
+  "challenge": {
+    "prompt": "Select the **Student** and **Science** columns for all three rows. Keep the columns in that order.",
+    "starter": "result = df[[\"Student\", \"Math\"]]",
+    "hint": "Pass a list of two column names inside the outer brackets.",
+    "success": "Each student is now paired with the corresponding Science mark.",
+    "check": {
+      "type": "expression",
+      "test": "result.equals(reference[[\"Student\",\"Science\"]])"
+    }
+  }
+}
