@@ -16,7 +16,7 @@
   "headline": "Why square the gaps?",
   "concept": "Subtract the mean from each score. Squaring makes every gap count positively and gives more weight to large gaps. Average the squares for population variance.",
   "application": "Two classes can have the same average but very different spreads. A larger variance signals less uniform results.",
-  "experiment": "Move a score away from the mean. Switch to sample to divide by n − 1 when estimating population variance from a random sample.",
+  "experiment": "Move a mark away from the mean. Switch to Sample. Estimating the mean from the same sample makes gaps look smaller on average, so we divide by n − 1 to correct for that.",
   "formula": "sum of squared gaps ÷ divisor",
   "prediction": {
     "question": "Scores are 60 and 80. What’s their population variance?",

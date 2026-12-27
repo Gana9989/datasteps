@@ -9,7 +9,7 @@ import './navigation.css'
 export const metadata: Metadata = {
   title: 'DataSteps — Learn data science visually',
   description:
-    'Explore 29 Python and data science lessons and 14 visual SQL lessons. Run Python and SQLite in your browser with instant feedback.',
+    'Explore 29 data science lessons, 14 SQL lessons and 12 statistics experiments. Run Python and SQLite in your browser with instant feedback.',
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -29,10 +29,10 @@ export default function PanelDivider() {
   }
   return (
     <hr
-      className="sql-divider"
+      className="lab-divider"
       aria-label="Editor and explanation width"
       aria-orientation="vertical"
-      aria-controls="sql-rail"
+      aria-controls="lab-rail"
       aria-valuemin={minimum}
       aria-valuemax={Math.max(minimum, maximum)}
       aria-valuenow={Math.max(minimum, width)}

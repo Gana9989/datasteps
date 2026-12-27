@@ -14,7 +14,8 @@ export function quantile(sorted: number[], p: number) {
 // A repeatable Fisher–Yates draw so moving a mark doesn't change the selected students.
 export function drawIndices(n: number, size: number, seed: number) {
   const indices = Array.from({ length: n }, (_, i) => i)
-  let state = seed >>> 0
+  // Spread consecutive draw numbers across the generator's starting states.
+  let state = Math.imul(seed, 0x9e3779b1) >>> 0
   for (let i = n - 1; i > 0; i--) {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0
     const j = Math.floor((state / 4294967296) * (i + 1))

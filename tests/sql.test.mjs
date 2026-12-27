@@ -1,11 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
-import { runInNewContext } from 'node:vm'
+import { loadModule } from './load-module.mjs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import ts from 'typescript'
 import initSqlJs from 'sql.js'
 import { evaluate, query, compare } from '../public/workers/sql-engine.mjs'
 const read = (name) => JSON.parse(readFileSync(name, 'utf8'))
@@ -234,24 +232,6 @@ test('Read-only guard, output limits and recovery after bad SQL', () => {
 
 // Exercise the actual TSX without a DOM. Only the OS motion preference and browser
 // storage are supplied by the test. Query execution still uses real SQLite.
-function loadModule(path, globals = {}, substitutes = {}) {
-  const { outputText } = ts.transpileModule(readFileSync(path, 'utf8'), {
-    fileName: path,
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.ReactJSX,
-    },
-  })
-  const exports = {}
-  const fromTest = createRequire(import.meta.url)
-  runInNewContext(outputText, {
-    ...globals,
-    exports,
-    require: (name) => substitutes[name] ?? fromTest(name),
-  })
-  return exports
-}
 test('Saving all 14 SQL lessons preserves existing guest progress, theme and revision queue', () => {
   const previous = new Map([
     ['datasteps:current', 'variables'],

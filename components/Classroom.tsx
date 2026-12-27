@@ -313,6 +313,16 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                 SQL<span className="sql-long"> Lab</span>
               </span>
             </a>
+            <a
+              className="sql-entry"
+              href={practice ? '/statistics/?practice=1' : '/statistics/'}
+              aria-label="Statistics Lab"
+            >
+              <ChartNoAxesColumn size={18} />
+              <span>
+                Stats<span className="sql-long"> Lab</span>
+              </span>
+            </a>
             <button
               type="button"
               className={'today-link' + (session ? ' active' : '')}

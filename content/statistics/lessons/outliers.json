@@ -14,7 +14,7 @@
     79
   ],
   "headline": "Spot unusual scores",
-  "concept": "The box holds the middle half of the marks. Its width is the interquartile range (IQR). We flag values more than 1.5 IQRs past either end of the box.",
+  "concept": "The box holds the middle half of the marks. Its width is the interquartile range (IQR). We flag values more than 1.5 IQRs past either end. The whiskers reach the lowest and highest unflagged marks.",
   "application": "An unusual mark might be a data entry mistake or an important observation. Investigate before removing it.",
   "experiment": "Bring the lowest score closer to its classmates. Watch for the moment it crosses a fence.",
   "formula": "fences = Q1 − 1.5 IQR, Q3 + 1.5 IQR",

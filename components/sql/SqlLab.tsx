@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
+  ChartNoAxesColumn,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -32,7 +33,7 @@ import type { SqlLesson, Database, Response } from '@/lib/sql/types'
 import { useSql } from '@/lib/sql/useSql'
 import { cursor, lessonKey } from '@/lib/sql/progress'
 import SqlEditor from './SqlEditor'
-import PanelDivider from './PanelDivider'
+import PanelDivider from '../PanelDivider'
 import Results, { Grid } from './Results'
 
 type Mode = 'lessons' | 'playground'
@@ -293,7 +294,7 @@ export default function SqlLab({
   return (
     <div
       className={
-        'app sql-app' + (mini ? ' sql-mini' : '') + (sandbox ? ' sql-free' : '')
+        'app lab-app' + (mini ? ' lab-mini' : '') + (sandbox ? ' sql-free' : '')
       }
       data-module="sql"
     >
@@ -331,6 +332,14 @@ export default function SqlLab({
             <CodeXml />
             Playground
           </button>
+          <a
+            className="sql-entry"
+            href={practice ? '/statistics/?practice=1' : '/statistics/'}
+            aria-label="Statistics Lab"
+          >
+            <ChartNoAxesColumn size={18} />
+            Stats<span className="sql-long">Lab</span>
+          </a>
         </nav>
         <div className="tools flex items-center ml-auto">
           <button
@@ -357,13 +366,13 @@ export default function SqlLab({
           <Credit />
         </div>
       </header>
-      <div className="sql-workspace">
+      <div className="lab-workspace">
         {!sandbox && (
           <aside
-            className={'sql-side' + (open ? ' reveal' : '')}
+            className={'lab-side' + (open ? ' reveal' : '')}
             aria-label="SQL lessons"
           >
-            <div className="sql-side-head">
+            <div className="lab-side-head">
               <DatabaseIcon size={20} />
               <h2>SQL lessons</h2>
               <button
@@ -375,7 +384,7 @@ export default function SqlLab({
                 {mini ? <PanelLeftOpen /> : <PanelLeftClose />}
               </button>
             </div>
-            <div className="sql-topics" ref={outline}>
+            <div className="lab-topics" ref={outline}>
               {groups(lessons).map((group) => (
                 <div key={group}>
                   <h3>{group}</h3>
@@ -409,7 +418,7 @@ export default function SqlLab({
                 </div>
               ))}
             </div>
-            <div className="sql-total">
+            <div className="lab-total">
               <div>
                 <span>{practice ? 'Practice only' : 'SQL progress'}</span>
                 <b>
@@ -424,7 +433,7 @@ export default function SqlLab({
             </div>
           </aside>
         )}
-        <main className="sql-main">
+        <main className="lab-main">
           <Results
             key={key + '-' + (attempt?.serial ?? 'new')}
             dataset={dataset}
@@ -440,7 +449,7 @@ export default function SqlLab({
             title={sandbox ? 'Query playground' : lesson.title}
           />
           <PanelDivider />
-          <div className="right sql-rail" id="sql-rail">
+          <div className="right lab-rail" id="lab-rail">
             {sandbox ? (
               <section className="panel sql-guide">
                 <h2>Explore a database</h2>
@@ -665,16 +674,16 @@ export default function SqlLab({
       </div>
       <dialog
         ref={modal}
-        aria-labelledby="sql-dialog"
+        aria-labelledby="lab-dialog"
         onCancel={() => setDialog(null)}
-        className="sql-dialog"
+        className="lab-dialog"
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) setDialog(null)
         }}
       >
         <div className="modal-content">
           <div className="flex items-center justify-between">
-            <h2 id="sql-dialog">{dialog ? sectionTitles[dialog] : ''}</h2>
+            <h2 id="lab-dialog">{dialog ? sectionTitles[dialog] : ''}</h2>
             <button
               type="button"
               className="icon-button"

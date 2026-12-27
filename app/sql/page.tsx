@@ -4,7 +4,7 @@ import catalog from '@/content/sql/course.json'
 import databases from '@/content/sql/databases.json'
 import type { SqlLesson } from '@/lib/sql/types'
 import SqlLab from '@/components/sql/SqlLab'
-import './sql.css'
+import '../labs.css'
 
 export const metadata = {
   title: 'Visual SQL Lab · DataSteps',

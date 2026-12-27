@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { loadModule } from './load-module.mjs'
 import { loadPyodide } from 'pyodide'
 import ts from 'typescript'
 const read = (file) => readFileSync(file, 'utf8')
@@ -20,7 +23,8 @@ async function compile(name) {
 }
 const { analyze, calculate, histogram, drawIndices, binomial } =
   await compile('statistics/math')
-const { initial, cursor, lessonKey } = await compile('statistics/types')
+const { initial, cursor, lessonKey, addStudent, removeStudent } =
+  await compile('statistics/types')
 const ids = json('content/statistics/course.json')
 const lessons = ids.map((id) =>
   json('content/statistics/lessons/' + id + '.json'),
@@ -220,4 +224,121 @@ test('Real Python worker validates each starter, solution and edited dataset', a
   assert.match((await run('result =', cases)).error, /SyntaxError/)
   assert.equal((await run('result = float("nan")', cases)).passed, false)
   assert.equal((await run(answers.mean, cases)).passed, true)
+})
+test('Student names, marks and study hours stay paired after removing and adding a student', () => {
+  const original = initial(lessons.find((l) => l.id === 'correlation'))
+  const smaller = removeStudent(original, 1)
+  assert.deepEqual(smaller.students.slice(0, 2), ['Ava', 'Mia'])
+  assert.equal(smaller.scores[1], original.scores[2])
+  assert.equal(smaller.hours[1], original.hours[2])
+  const next = addStudent(smaller)
+  assert.equal(next.students.at(-1), 'Ben')
+  assert.equal(new Set(next.students).size, next.hours.length)
+  assert.equal(next.scores.at(-1), 75)
+  assert.equal(next.hours.at(-1), 4)
+  assert.equal(original.students[1], 'Ben')
+  let d = base
+  for (let i = 0; i < 20; i++) d = removeStudent(d, 0)
+  assert.equal(d.size, 2)
+  assert.equal(d.scores.length, 2)
+  for (let i = 0; i < 20; i++) d = addStudent(d)
+  assert.equal(d.scores.length, 16)
+  assert.deepEqual(d.hours, [])
+})
+
+test('Saving and restoring all Statistics lessons leaves the course, SQL and review queue unchanged', () => {
+  const completed = { step: 2, visited: [0, 1, 2], complete: true }
+  const previous = new Map([
+    ['datasteps:current', 'variables'],
+    ['datasteps:v1:variables', JSON.stringify(completed)],
+    ['datasteps:sql:current', 'select'],
+    [
+      'datasteps:v1:sql:select',
+      '{"step":3,"visited":[0,1,2,3],"complete":true}',
+    ],
+    ['datasteps:study:v1', '{"daily":{"finished":true}}'],
+    ['datasteps:theme', 'dark'],
+  ])
+  const saved = new Map(previous)
+  const localStorage = {
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value),
+  }
+  const { saveProgress } = loadModule('lib/progress.ts', { localStorage })
+  for (const id of ids) {
+    saveProgress(lessonKey(id), completed)
+    localStorage.setItem(cursor, id)
+  }
+  const { loadProgress } = loadModule('lib/progress.ts', { localStorage })
+  for (const [key, v] of previous) assert.equal(saved.get(key), v)
+  assert.equal(saved.size, previous.size + ids.length + 1)
+  for (const id of ids)
+    assert.equal(loadProgress(lessonKey(id), 2).complete, true)
+  assert.equal(loadProgress('variables', 3).complete, true)
+  assert.equal(loadProgress('sql:select', 3).step, 3)
+})
+
+test('SVG scales, highlight positions and optional motion match known values', () => {
+  let reduced = false
+  const shapes = []
+  function shape(tag) {
+    return ({ animate, initial, transition, ...props }) => {
+      assert.equal(initial, false)
+      assert.equal(transition.duration, reduced ? 0 : 0.26)
+      shapes.push({ tag, ...props, ...animate })
+      return createElement(tag, { ...props, ...animate })
+    }
+  }
+  const motion = {
+    rect: shape('rect'),
+    circle: shape('circle'),
+    line: shape('line'),
+  }
+  const plots = loadModule(
+    'components/charts/Plots.tsx',
+    {},
+    {
+      'framer-motion': { useReducedMotion: () => reduced, motion },
+    },
+  )
+  const data = [
+    { name: 'Ava', value: 50 },
+    { name: 'Ben', value: 100 },
+  ]
+  function render(type, props) {
+    shapes.length = 0
+    const html = renderToStaticMarkup(
+      createElement(plots[type], { description: 'Class marks', ...props }),
+    )
+    assert.match(html, /role="img" aria-label="Class marks"/)
+    assert.doesNotMatch(html, /NaN|Infinity/)
+  }
+  for (const setting of [true, false]) {
+    reduced = setting
+    render('ColumnPlot', { data, rule: 75, band: 10 })
+    close(shapes[0].height, 98.8)
+    close(shapes[1].height, 197.6)
+    close(shapes[2].y1, 77.4)
+    render('Histogram', { values: [1, 2, 0] })
+    close(shapes[0].height, 98.8)
+    close(shapes[1].height, 197.6)
+    close(shapes[2].height, 0)
+    render('Histogram', { values: binomial(3), tail: 2 })
+    assert.deepEqual(
+      shapes.map((s) => s.fill === 'var(--plot-rule)'),
+      [false, false, true, true],
+    )
+    render('BoxPlot', { data, q1: 25, q3: 75, median: 50, whiskers: [0, 100] })
+    close(shapes[0].x, 147.5)
+    close(shapes[0].width, 265)
+    close(shapes[1].cx, 280)
+    render('ScatterPlot', {
+      points: [{ ...data[0], x: 6 }],
+      xMean: 6,
+      mean: 50,
+      slope: 10,
+    })
+    close(shapes[0].cx, 291)
+    close(shapes[0].cy, 126.8)
+  }
 })

@@ -37,7 +37,7 @@
     "why": "60 and 72 belong in the bin. 80 starts the next interval."
   },
   "challenge": {
-    "prompt": "Make a histogram of scores using bins equal-width bins over 0 to 100. Return the largest bin count.",
+    "prompt": "Group scores into equal intervals from 0 to 100. Use the variable bins for the number of intervals. Return the largest count.",
     "starter": "import numpy as np\ncounts, edges = np.histogram(scores,\n    bins=bins, range=(0, 100))\nresult = counts.sum()",
     "hint": "Summing the counts gives the whole class. Try the maximum count instead."
   }

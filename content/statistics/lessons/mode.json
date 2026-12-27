@@ -16,7 +16,7 @@
   "headline": "Which mark repeats most?",
   "concept": "Count how often each mark appears. Every mark tied for the highest count is a mode. When all appear once, we report no repeated mode.",
   "application": "A teacher checks the most common score to see where students cluster.",
-  "experiment": "Give two students the same new mark to create a tie.",
+  "experiment": "Set Ben and Mia to 70. Compare how often 70 and 80 occur.",
   "formula": "most frequent repeated value(s)",
   "prediction": {
     "question": "Which marks are modes of 65, 65, 72, 80, 80?",
