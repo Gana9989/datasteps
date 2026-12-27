@@ -57,7 +57,8 @@ self.onmessage = async ({ data }) => {
     const libs = new Set()
     if (spec?.module === 'seaborn') libs.add('seaborn')
     if (spec?.module === 'matplotlib') libs.add('matplotlib')
-    if (spec?.module === 'pandas') libs.add('pandas')
+    if (spec?.module === 'pandas' || spec?.module === 'projects')
+      libs.add('pandas')
     for (const m of data.code.matchAll(
       /(?:^|\n)\s*(?:from|import)\s+(pandas|matplotlib|seaborn)\b/g,
     ))
@@ -67,16 +68,19 @@ self.onmessage = async ({ data }) => {
       await runtime.loadPackage([...libs])
     }
     let raw
-    if (spec?.module === 'statistics') {
+    if (spec?.module === 'statistics' || spec?.module === 'projects') {
       if (!statisticsLoaded) {
         const r = await fetch('/workers/statistics.py')
-        if (!r.ok) throw Error('The statistics checker could not load. Try again.')
+        if (!r.ok)
+          throw Error('The statistics checker could not load. Try again.')
         await runtime.runPythonAsync(await r.text())
         statisticsLoaded = true
       }
       runtime.globals.set('_lesson_spec', JSON.stringify(spec))
       self.postMessage({ type: 'executing' })
-      raw = await runtime.runPythonAsync('run_statistics(_lesson_source, _lesson_spec)')
+      raw = await runtime.runPythonAsync(
+        'run_statistics(_lesson_source, _lesson_spec)',
+      )
     } else if (spec && spec.visual !== 'array-add') {
       if (!adapterLoaded) {
         const r = await fetch('/workers/course.py')

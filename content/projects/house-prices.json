@@ -1,0 +1,45 @@
+{
+  "id": "house-prices",
+  "short": "House prices",
+  "title": "House price prediction",
+  "problem": "Can floor area beat a single average price when estimating the value of a home? Measure the typical dollar error on unseen sales.",
+  "description": "Each row represents a sale. Size is in square feet, price is in dollars and beds counts bedrooms. Reserve the test split for evaluation.",
+  "chart": {
+    "kind": "scatter",
+    "x": "sqft",
+    "y": "price"
+  },
+  "insight": "A flat estimate missed by $86,437.50 on average. Using area cut the test error to $23,694.27 and estimated $352,991 for 1,500 square feet. Check errors by district before applying this model to a new neighborhood.",
+  "tasks": [
+    {
+      "title": "Set a baseline error",
+      "prompt": "Predict the training mean price for every test home. Return the mean absolute error in dollars.",
+      "hint": "Subtract the training mean from each test price. Take absolute values before averaging.",
+      "starter": "train = df[df.split == \"train\"]\ntest = df[df.split == \"test\"]\nerrors = test.price - train.price.mean()\nresult = errors.mean()",
+      "targets": [
+        86437.5,
+        85841.08527131782
+      ]
+    },
+    {
+      "title": "Fit a straight line",
+      "prompt": "Fit price against sqft on training rows with np.polyfit(x, y, 1). Return the predicted price for a 1,500 sq ft home.",
+      "hint": "The fitted line has the form price = slope × sqft + intercept. Keep both terms.",
+      "starter": "train = df[df.split == \"train\"]\nm, b = np.polyfit(train.sqft, train.price, 1)\nresult = m * 1500",
+      "targets": [
+        352991.2513255567,
+        354399.51399759727
+      ]
+    },
+    {
+      "title": "Evaluate test predictions",
+      "prompt": "Use the fitted line to predict prices for all test homes. Return the mean absolute error in dollars.",
+      "hint": "Calculate a separate prediction for each test area. Take the absolute value of each error before averaging.",
+      "starter": "train = df[df.split == \"train\"]\ntest = df[df.split == \"test\"]\nm, b = np.polyfit(train.sqft, train.price, 1)\npred = m * test.sqft + b\nresult = (test.price - pred).mean()",
+      "targets": [
+        23694.27138564864,
+        23447.95254043953
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "retail-sales",
+  "short": "Retail sales",
+  "title": "Retail sales analysis",
+  "problem": "How much revenue survived returns, and which category brought in the most? A store manager needs this before placing next month’s orders.",
+  "description": "Each row is one order in a single category. Price is in dollars per unit. A return reverses the entire order.",
+  "chart": {
+    "kind": "sum",
+    "x": "category",
+    "y": "units"
+  },
+  "insight": "Orders worth $8,458 brought in $7,763 after returns. Tech led with $2,869 in retained sales. Check its margins and stock levels before expanding the order.",
+  "tasks": [
+    {
+      "title": "Calculate gross sales",
+      "prompt": "Multiply units by price for each order, then add those amounts. Include orders that were later returned.",
+      "hint": "A column of unit prices ignores how many items each person bought.",
+      "starter": "result = df.price.sum()",
+      "targets": [
+        8458,
+        7579
+      ]
+    },
+    {
+      "title": "Account for returns",
+      "prompt": "Keep rows where returned is \"No\". Find the total sales value of those orders in dollars.",
+      "hint": "Filter with a Boolean mask before multiplying the two columns.",
+      "starter": "kept = df[df.returned == \"Yes\"]\nresult = (kept.units * kept.price).sum()",
+      "targets": [
+        7763,
+        7024
+      ]
+    },
+    {
+      "title": "Rank the categories",
+      "prompt": "Group retained sales by category. Return the largest category total in dollars.",
+      "hint": "Use groupby on the sales amounts with the matching category labels. Then take the largest sum.",
+      "starter": "kept = df[df.returned == \"No\"]\nsales = kept.units * kept.price\nresult = sales.max()",
+      "targets": [
+        2869,
+        2393
+      ]
+    }
+  ]
+}

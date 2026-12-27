@@ -1,29 +1,31 @@
 import { useEffect, useState } from 'react'
-import CodeEditor from '../CodeEditor'
+import CodeEditor from './CodeEditor'
 import { usePython } from '@/lib/usePython'
 import type { PythonOutput } from '@/lib/lessons'
-import type { Exercise, Lesson } from '@/lib/statistics/types'
+import type { StatisticsSpec } from '@/lib/statistics/types'
+import type { ProjectSpec } from '@/lib/projects/types'
 
 type Props = {
-  lesson: Lesson
-  cases: Exercise[]
+  starter: string
+  spec: StatisticsSpec | ProjectSpec
   dark: boolean
   code: string
   edit: (s: string) => void
   pass: () => void
 }
-export default function PythonExercise({
-  lesson,
-  cases,
+export default function NumericExercise({
+  starter,
+  spec,
   dark,
   code,
   edit,
   pass,
 }: Props) {
+  const { cases } = spec
   const python = usePython()
   const { cancel } = python
   const [attempt, setAttempt] = useState<{
-    cases: Exercise[]
+    cases: Props['spec']['cases']
     response: PythonOutput
   }>()
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function PythonExercise({
       })
       return
     }
-    python.run(code, { module: 'statistics', cases }, (response) => {
+    python.run(code, spec, (response) => {
       setAttempt({ cases, response })
       if (response.passed) pass()
     })
@@ -63,7 +65,7 @@ export default function PythonExercise({
       reset={() => {
         setAttempt(undefined)
         cancel()
-        edit(lesson.challenge.starter)
+        edit(starter)
       }}
       output={output}
       feedback={

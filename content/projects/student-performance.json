@@ -1,0 +1,45 @@
+{
+  "id": "student-performance",
+  "short": "Student marks",
+  "title": "Student performance",
+  "problem": "Which students might benefit from extra practice? Compare marks and attendance before scheduling an optional study group.",
+  "description": "Each fictional student has weekly study hours, attendance as a percentage and three subject marks out of 100.",
+  "chart": {
+    "kind": "scatter",
+    "x": "attendance",
+    "y": "math"
+  },
+  "insight": "Math averaged 68.25 across the class and 79.08 among students with at least 90% attendance. Twenty students averaged below 70 across the three subjects. Offer practice and investigate barriers to attendance. The comparison alone cannot establish cause.",
+  "tasks": [
+    {
+      "title": "Find the class average",
+      "prompt": "Calculate the average math mark for all students. Keep the full precision.",
+      "hint": "Use the arithmetic mean of the math column.",
+      "starter": "result = df.math.median()",
+      "targets": [
+        68.25,
+        67.55813953488372
+      ]
+    },
+    {
+      "title": "Compare attendance",
+      "prompt": "For students with attendance of at least 90%, find the average math mark.",
+      "hint": "Include attendance exactly equal to 90. Select math after applying the mask.",
+      "starter": "regular = df[df.attendance < 90]\nresult = regular.math.mean()",
+      "targets": [
+        79.07692307692308,
+        77.9090909090909
+      ]
+    },
+    {
+      "title": "Count students below 70",
+      "prompt": "Calculate each student’s average across math, science and english. How many averages fall strictly below 70?",
+      "hint": "Use mean(axis=1) to average across columns for each row. Sum a Boolean test to count matches.",
+      "starter": "subjects = df[[\"math\", \"science\", \"english\"]]\navg = subjects.mean()\nresult = (avg < 70).sum()",
+      "targets": [
+        20,
+        19
+      ]
+    }
+  ]
+}

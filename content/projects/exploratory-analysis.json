@@ -1,0 +1,45 @@
+{
+  "id": "exploratory-analysis",
+  "short": "Explore trip times",
+  "title": "Exploratory data analysis",
+  "problem": "A bike-share operator wants to publish a typical travel time. Find missing durations and see how long trips affect the estimate.",
+  "description": "Each row is a bike trip. Distance is in kilometers. A blank duration means the timer failed. Flag trips over 90 minutes for review.",
+  "chart": {
+    "kind": "histogram",
+    "x": "minutes",
+    "y": ""
+  },
+  "insight": "Five of 60 trips have no recorded duration. The median of observed trips is 26 minutes. Excluding trips over 90 minutes lowers the mean from 29.69 to 25.47 minutes. Investigate those records before deciding whether to exclude them.",
+  "tasks": [
+    {
+      "title": "Audit missing values",
+      "prompt": "Count the trips with a missing value in minutes. A blank is an unknown duration.",
+      "hint": "isna() marks missing observations. Sum its Boolean values.",
+      "starter": "result = df.minutes.count()",
+      "targets": [
+        5,
+        3
+      ]
+    },
+    {
+      "title": "Estimate a typical trip",
+      "prompt": "Find the median trip duration in minutes, skipping missing values.",
+      "hint": "Pandas median skips missing numeric entries by default. Filling blanks with zeros can distort the middle.",
+      "starter": "result = df.minutes.mean()",
+      "targets": [
+        26,
+        25
+      ]
+    },
+    {
+      "title": "Test the impact of long trips",
+      "prompt": "Subtract the mean of trips lasting at most 90 minutes from the mean of all observed durations. Keep the difference in minutes.",
+      "hint": "Use dropna(), then filter a copy with <= 90. Subtract the shorter-trip mean from the full mean.",
+      "starter": "times = df.minutes.dropna()\nshort = times[times <= 90]\nresult = short.mean() - times.mean()",
+      "targets": [
+        4.219210977701543,
+        4.563825530212085
+      ]
+    }
+  ]
+}

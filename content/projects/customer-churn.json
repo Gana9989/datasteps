@@ -1,0 +1,45 @@
+{
+  "id": "customer-churn",
+  "short": "Customer churn",
+  "title": "Customer churn prediction",
+  "problem": "Could recent support requests predict which subscribers cancel? Test a simple rule before using it to prioritize outreach.",
+  "description": "Tickets count support requests in the last month. Churn is 1 if the customer left the next month and 0 otherwise. Develop the rule on train rows and evaluate it on test rows.",
+  "chart": {
+    "kind": "mean",
+    "x": "tickets",
+    "y": "churn"
+  },
+  "insight": "On training data, 44.4% left overall and 71.1% left among customers with at least three tickets. The rule predicted 11 of 24 held-out outcomes correctly (45.8%). Predicting everyone stays gets 16 of 24 right. Gather more data before relying on this rule.",
+  "tasks": [
+    {
+      "title": "Estimate the baseline",
+      "prompt": "Select the \"train\" split. Find the fraction of those customers who left, as a number from 0 to 1.",
+      "hint": "The mean of a column of zeros and ones equals the proportion of ones.",
+      "starter": "train = df[df.split == \"train\"]\nresult = train.churn.sum()",
+      "targets": [
+        0.4444444444444444,
+        0.4
+      ]
+    },
+    {
+      "title": "Measure risk in a group",
+      "prompt": "Among training customers with at least 3 tickets, find the fraction who left.",
+      "hint": "Select training rows first. Then take the mean of churn for customers with three or more tickets.",
+      "starter": "train = df[df.split == \"train\"]\nresult = train[train.tickets < 3].churn.mean()",
+      "targets": [
+        0.7105263157894737,
+        0.65625
+      ]
+    },
+    {
+      "title": "Predict unseen cancellations",
+      "prompt": "On the \"test\" split, predict 1 if tickets ≥ 3 and 0 otherwise. Return accuracy as the fraction of correct predictions.",
+      "hint": "Compare your predictions with the test outcomes. Average the resulting True and False values.",
+      "starter": "test = df[df.split == \"test\"]\npred = (test.tickets >= 3).astype(int)\nresult = pred.mean()",
+      "targets": [
+        0.4583333333333333,
+        0.4090909090909091
+      ]
+    }
+  ]
+}

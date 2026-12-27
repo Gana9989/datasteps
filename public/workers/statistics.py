@@ -1,4 +1,4 @@
-"""Local, two-case numeric exercises for the Statistics Lab."""
+"""Local, two-case numeric exercises for statistics and guided projects."""
 import contextlib
 import io
 import json
@@ -14,7 +14,9 @@ class _FeedbackLog(io.StringIO):
         return len(text)
 
 def run_statistics(source, spec):
-    tests = json.loads(spec)["cases"]
+    config = json.loads(spec)
+    tests = config["cases"]
+    project = config["module"] == "projects"
     first = ""
     try:
         program = compile(source, "<editor>", "exec")
@@ -22,7 +24,13 @@ def run_statistics(source, spec):
             raise ValueError("Choose data with variation in both columns.")
         for i, values in enumerate(tests):
             expected = values.pop("target")
-            scope = {"__name__": "__main__", **values}
+            if project:
+                import pandas as pd
+                import numpy as np
+                frame = pd.DataFrame(values["rows"], columns=values["columns"])
+                scope = {"__name__": "__main__", "df": frame, "pd": pd, "np": np}
+            else:
+                scope = {"__name__": "__main__", **values}
             output = _FeedbackLog()
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                 exec(program, scope)
@@ -33,7 +41,7 @@ def run_statistics(source, spec):
                 first = (output.getvalue().strip() + f"\nresult = {float(result):.9g}").strip()
             if not math.isclose(float(result), expected, rel_tol=1e-7, abs_tol=1e-9):
                 if i:
-                    message = "Your result matches this class. Try using the supplied variables so it works for a different class too."
+                    message = ("This result matches the preview data. Use df to calculate the answer again on a different set of rows." if project else "Your result matches this class. Try using the supplied variables so it works for a different class too.")
                 else:
                     message = first + f"\nExpected {expected:.9g}. Check your calculation before rounding."
                 return json.dumps(dict(passed=False, log=message))

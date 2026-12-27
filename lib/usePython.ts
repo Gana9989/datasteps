@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PythonOutput, spec } from './lessons'
 import type { StatisticsSpec } from './statistics/types'
 
+import type { ProjectSpec } from './projects/types'
+
 type Job = {
   code: string
-  spec: ReturnType<typeof spec> | StatisticsSpec
+  spec: ReturnType<typeof spec> | StatisticsSpec | ProjectSpec
   finish: (response: PythonOutput) => void
 }
 export function usePython() {

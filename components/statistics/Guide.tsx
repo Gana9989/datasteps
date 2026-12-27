@@ -13,7 +13,7 @@ import {
 import { labels, type Exercise, type Lesson } from '@/lib/statistics/types'
 import type { Progress } from '@/lib/progress'
 
-const PythonExercise = dynamic(() => import('./PythonExercise'), {
+const NumericExercise = dynamic(() => import('../NumericExercise'), {
   ssr: false,
   loading: () => <p role="status">Opening the editor…</p>,
 })
@@ -214,9 +214,9 @@ export default function Guide({
       )}
       {p.step === 2 &&
         (cases?.length ? (
-          <PythonExercise
-            lesson={l}
-            cases={cases}
+          <NumericExercise
+            starter={l.challenge.starter}
+            spec={{ module: 'statistics', cases }}
             dark={dark}
             code={code}
             edit={edit}

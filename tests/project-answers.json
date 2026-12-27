@@ -1,0 +1,27 @@
+{
+  "retail-sales": [
+    "result = (df.units * df.price).sum()",
+    "kept = df[df.returned == \"No\"]\nresult = (kept.units * kept.price).sum()",
+    "kept = df[df.returned == \"No\"]\nsales = kept.units * kept.price\nresult = sales.groupby(kept.category).sum().max()"
+  ],
+  "student-performance": [
+    "result = df.math.mean()",
+    "regular = df[df.attendance >= 90]\nresult = regular.math.mean()",
+    "subjects = df[[\"math\", \"science\", \"english\"]]\navg = subjects.mean(axis=1)\nresult = (avg < 70).sum()"
+  ],
+  "customer-churn": [
+    "train = df[df.split == \"train\"]\nresult = train.churn.mean()",
+    "train = df[df.split == \"train\"]\nresult = train[train.tickets >= 3].churn.mean()",
+    "test = df[df.split == \"test\"]\npred = (test.tickets >= 3).astype(int)\nresult = (pred == test.churn).mean()"
+  ],
+  "house-prices": [
+    "train = df[df.split == \"train\"]\ntest = df[df.split == \"test\"]\nerrors = test.price - train.price.mean()\nresult = errors.abs().mean()",
+    "train = df[df.split == \"train\"]\nm, b = np.polyfit(train.sqft, train.price, 1)\nresult = m * 1500 + b",
+    "train = df[df.split == \"train\"]\ntest = df[df.split == \"test\"]\nm, b = np.polyfit(train.sqft, train.price, 1)\npred = m * test.sqft + b\nresult = (test.price - pred).abs().mean()"
+  ],
+  "exploratory-analysis": [
+    "result = df.minutes.isna().sum()",
+    "result = df.minutes.median()",
+    "times = df.minutes.dropna()\nshort = times[times <= 90]\nresult = times.mean() - short.mean()"
+  ]
+}
