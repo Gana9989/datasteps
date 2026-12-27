@@ -1,4 +1,5 @@
 'use client'
+import ProjectsLink from '../ProjectsLink'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -340,6 +341,7 @@ export default function SqlLab({
             <ChartNoAxesColumn size={18} />
             Stats<span className="sql-long">Lab</span>
           </a>
+          <ProjectsLink practice={practice} />
         </nav>
         <div className="tools flex items-center ml-auto">
           <button

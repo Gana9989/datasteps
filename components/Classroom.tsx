@@ -1,4 +1,5 @@
 'use client'
+import ProjectsLink from './ProjectsLink'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   BookOpen,
@@ -323,6 +324,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                 Stats<span className="sql-long"> Lab</span>
               </span>
             </a>
+            <ProjectsLink practice={practice} />
             <button
               type="button"
               className={'today-link' + (session ? ' active' : '')}

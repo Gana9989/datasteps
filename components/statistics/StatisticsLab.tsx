@@ -1,4 +1,5 @@
 'use client'
+import ProjectsLink from '../ProjectsLink'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -213,6 +214,7 @@ export default function StatisticsLab({ lessons }: { lessons: Lesson[] }) {
             <ChartNoAxesColumn />
             Statistics Lab
           </button>
+          <ProjectsLink practice={practice} />
         </nav>
         <div className="tools flex items-center ml-auto">
           <button
