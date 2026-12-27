@@ -2,7 +2,7 @@
 
 [Open the course](https://datasteps-learn.vercel.app/) · [Practice without saving](https://datasteps-learn.vercel.app/?practice=1) · Designed by [ganasai](https://www.linkedin.com/in/jogi-gana-sai-surya-b6bb36315/)
 
-The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. The Statistics Lab adds 12 interactive experiments with prediction questions and Python exercises. All 55 lessons include a coding challenge and work in guest mode.
+The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. The Statistics Lab adds 12 interactive experiments with prediction questions and Python exercises. All 55 lessons include a coding challenge and work in guest mode. Five guided projects add 15 Python tasks. The Data Explorer opens local CSV files in the browser.
 
 See the [architecture and phased plan](docs/architecture.md) and [changelog](CHANGELOG.md). The production link follows `main`. To try a feature branch, open its Vercel preview or run it locally.
 
@@ -48,6 +48,34 @@ The lessons cover mean, median, mode, variance, standard deviation, outliers, pr
 
 Use Ctrl or Cmd + K for topic search, arrow keys on sliders and the panel divider, and Ctrl or Cmd + Enter in the editor. On small screens open the menu to switch lessons and scroll below the chart to find the guide. Code drafts and data edits last until you leave the page or reload. Only the current lesson, section and task completion are saved in `datasteps:statistics:current` and `datasteps:v1:statistics:<id>`. Daily practice and smart revision still cover the original Python course.
 
+## Guided projects
+
+Choose **Projects** or open `/projects/`. Read the brief, inspect the chart and sort the table by a column heading. Select **Start project** to open the first exercise. Use the same keyboard shortcuts as in the original course. On mobile, **Skip to project tasks** jumps past the data preview.
+
+| Project | Synthetic observations | Question |
+| --- | ---: | --- |
+| [Retail sales](content/projects/retail-sales.json) | 72 orders | How do returns affect revenue and the best-selling category? |
+| [Student performance](content/projects/student-performance.json) | 48 students | How do math marks compare across attendance groups? |
+| [Customer churn](content/projects/customer-churn.json) | 96 subscribers | Does a support-ticket rule predict cancellations better than a simple baseline? |
+| [House prices](content/projects/house-prices.json) | 64 sales | How much does floor area improve a price estimate on unseen homes? |
+| [Exploratory analysis](content/projects/exploratory-analysis.json) | 60 trips | How do missing durations and long trips affect a typical travel time? |
+
+Every project supplies a fresh pandas DataFrame called `df`, pandas as `pd` and NumPy as `np`. Fix the starter and assign one finite number to `result`. Use **Run & check** to test against the full project dataset and a second selection of rows. Filters change the visual preview only. Keep full precision in your code. The three checks unlock an interpretation and a suggested next step. Download a sample with the arrow beside its filename.
+
+**Progress** is stored under `datasteps:v1:project:<id>` and `datasteps:projects:current`. Drafts remain in memory for the current visit. Open `/projects/?practice=1#house-prices` to try a project without saving. Project progress is independent of the existing courses.
+
+## Data Explorer
+
+Open `/explorer/` or choose **Explore data** from a project. Use a sample, press **Import CSV** or drop a file on the file picker button. The Explorer reads files in a local Web Worker. Imported records stay out of the Python exercises, browser storage and network requests. Remove a file or reload to discard it. Changing the sample also replaces the current file.
+
+- Choose a UTF-8 `.csv` with unique, nonempty column headings. Use commas, semicolons or tabs. Double quotes can enclose separators and line breaks. Double a quote inside a quoted field. Fields are trimmed. Blank fields, NA, N/A and null are treated as missing regardless of case.
+- The limits are 2 MiB, 10,000 rows, 60 columns, 200,000 data cells, 100 characters per heading and 4,096 per field. All limits apply together. An invalid record produces a message and a way back to the sample.
+- **Filter** supports text matches, numeric bounds and missing or present values. Up to eight filters apply together. Click a column header to cycle through ascending order, descending order and the original order. Use **Reset view** to restore the starting chart and rows.
+- **Column statistics** summarizes the filtered data. Numeric columns also show the sum, mean, median, extrema and population standard deviation. Missing entries are excluded. Mixed columns stay as text.
+- Create category counts, sums, means, histograms and scatter plots. The chart caption reports omissions. Category charts show up to ten groups. Scatter plots show up to 500 evenly spaced pairs from the source order. The profiles use all matching rows, including rows outside the visible page.
+
+Try [classroom.csv](tests/fixtures/classroom.csv). The mark column has two missing cells and a mean of 77.75. Filtering to marks of 80 or higher leaves Ava and Mia with a mean of 86.
+
 ## Database and AI configuration
 
 SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
@@ -77,9 +105,9 @@ npm test
 npm run build
 ```
 
-Assets are required before a standalone test run. The lint command checks Phase 1 and Phase 2 files and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab.
+Assets are required before a standalone test run. The lint command checks the files added in Phases 1–3 and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab and `node --test tests/projects.test.mjs` for projects and CSV handling.
 
-Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
+Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/`, `/projects/`, `/explorer/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
 
 The export also works on a static HTTP host at the root of an origin. Serve directory indexes, JavaScript modules and WASM with the correct MIME types. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
 
@@ -101,6 +129,9 @@ content/statistics/     Ordered catalog and 12 lesson JSON files
 components/statistics/  Experiments, questions, controls and Python exercises
 components/charts/      Responsive column plots, histograms, box plots and scatter plots
 lib/statistics/         Dataset helpers, calculations, worker and exercise inputs
+content/projects/       Five briefs, objectives, guided tasks and synthetic datasets
+components/projects/    Project guide, data table, filters and profile inspector
+lib/projects/           CSV reader, profiling, worker protocol and exercise inputs
 lib/                    Templates, progress, review scheduling, feedback and animation
 public/workers/         Worker, data adapters, chart rendering and checks
 scripts/assets.mjs      Stages Monaco, Pyodide and verified Python packages
@@ -136,3 +167,9 @@ Existing visual types need no new page code. A new visual model may require a re
 2. Write an explanation, practical use, formula, experiment and prediction with three distinct options. Use the zero-based index of the correct answer. Write a Python prompt, failing starter and hint. Keep the question independent of editable marks.
 3. Check the live and alternate cases against [the reference answers](tests/statistics-answers.json). Add new calculations to [math.ts](lib/statistics/math.ts) and update the topic type, controls, summaries, exercise input display and reference tests for a new statistic. The route and shared plots can be reused.
 4. Run the verification commands above. Try a wrong answer, a correct answer, changed data, keyboard controls and a narrow screen.
+
+## Add a guided project
+
+1. Register a stable ID in [the project catalog](content/projects/course.json). Copy [the retail brief](content/projects/retail-sales.json) and [its table](content/projects/data/retail-sales.json). Keep columns unique, row widths consistent and any training and test groups separate. Use synthetic data or document the source and reuse rights.
+2. Write a problem, data dictionary, objectives, default chart and final interpretation. Give each task a failing starter, a hint and two numerical targets. Compute the second target using the row selection in [exercise](lib/projects/types.ts). Choose data that makes the two targets distinct.
+3. Add independent working code to [project-answers.json](tests/project-answers.json). Update the catalog and dataset expectations in [the test suite](tests/projects.test.mjs). Verify correct, incorrect and constant answers, then test the view on both wide and narrow screens.

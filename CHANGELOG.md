@@ -1,5 +1,14 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 3 · Data Explorer and guided projects
+
+- Added five guided projects at `/projects/` with 340 synthetic records, 15 checked pandas and NumPy tasks, downloadable samples and final insights. The topics cover sales, student performance, churn, home prices and exploratory trip analysis.
+- Added a local CSV workspace at `/explorer/` with column profiles, missing-value counts, filters, sorting, paginated rows, grouped bars, histograms and scatter plots. Files are limited to 2 MiB and processed in a separate browser worker.
+- Shared the numeric editor and Python checker with Statistics Lab. All project tasks use two datasets. Progress is isolated from the original courses, daily practice and revision queues.
+- Added keyboard-accessible controls, reduced-motion chart updates, responsive navigation and mobile shortcuts. See the [usage guide](README.md#guided-projects) and [architecture](docs/architecture.md#guided-projects-and-data-explorer).
+- Verification passed for 90 Node tests including 25 new cases, the Python preparation suite for 28 lessons, 19 additional challenge checks, targeted lint, TypeScript and the static build. The Node suite covers broadcasting separately.
+- The CSV viewer accepts UTF-8 data. Only the bundled examples are used for Python exercises. Imports and editor drafts are temporary. The prediction examples use synthetic observations and small fixed test groups.
+
 ## DataSteps 2.0 · Phase 2 · Interactive Statistics Lab
 
 ### Learning experience

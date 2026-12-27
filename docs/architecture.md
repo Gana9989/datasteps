@@ -26,6 +26,24 @@ The experiment consumes the worker’s numerical report. Shared SVG components i
 
 A lesson records its current section and passed tasks using the existing progress helper with a `statistics:` ID prefix. Section 0 is Explore, 1 records a correct prediction and 2 records a passing program. Both tasks are required. The SQL and Python cursors, completion totals and daily queue retain their keys. In practice mode these updates stay in memory. Tests use a simulated storage object with pre-existing records, check the chart geometry for known inputs and run real Python against the default, edited and alternate datasets.
 
+## Guided projects and Data Explorer
+
+Both `/projects/` and `/explorer/` render from the same static catalog. The server component reads the JSON briefs and the five synthetic tables during the build. No user file enters the export. The project sidebar, desktop divider, guest theme, practice mode and mobile navigation follow the lab layouts. The project ID in a link chooses the sample. File names and filter values stay out of the URL.
+
+### Local CSV processing
+
+The Explorer sends a browser File to a dedicated worker. File size is checked before reading. A strict UTF-8 decoder catches unsupported encodings. A bounded parser handles quoted fields, doubled quotes, embedded line breaks and comma, semicolon or tab delimiters. It validates header uniqueness, row width, row count and field lengths. The browser renders cell content as text. Only bundled synthetic tables have a CSV download action.
+
+The worker caches the parsed table and a per-column type decision. A column is numeric when it has at least one observed value and every observed value is a supported decimal or scientific number. Display cells keep their source spelling. Filtering does not change inferred types. Each request returns the column profiles, an eight-row preview, aggregate chart data or up to 500 scatter points. Ascending and descending sorts put missing values last. Statistics use all rows that match every filter. Empty views show an explanation. Each request carries a sequence number and a 15-second timeout with a retry action.
+
+### Project exercises
+
+Exercise input is constructed exclusively from the selected project manifest and its bundled table. The CSV worker and the Python worker are separate. Opening a coding task loads the shared numeric editor. Consecutive tasks can reuse the Pyodide runtime. Each evaluation builds a fresh DataFrame and namespace for each of two cases. The second case omits rows with zero-based index congruent to 3 modulo 11. Each target differs across cases. The project suite checks independent Python solutions and rejects the starters and fixed constants. Local checks are for self-study.
+
+The retail, student and trip projects practice aggregation, conditional selection and missing-data analysis. The churn project develops a support-ticket rule and compares it with an always-stay baseline on a held-out group. The housing project fits a line on training sales and compares mean absolute errors on test sales. These examples teach evaluation using fictional data. The conclusions apply only to their examples.
+
+The progress helper stores the brief at step zero, passed task numbers in `visited` and the insight page after the last task. The `project:` namespace keeps course, SQL, statistics and daily review records separate. The data source, uploaded contents, filters and code drafts are never written to progress storage. No account service, migration or secrets are required.
+
 ## Incremental plan
 
 | Phase | Scope | Verification before release |
