@@ -1,0 +1,36 @@
+{
+  "id": "probability",
+  "title": "Probability",
+  "group": "Chance & data",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "How likely is a high score?",
+  "concept": "Pick one student uniformly at random. The probability of meeting the cutoff equals the fraction of students at or above it.",
+  "application": "A tutor can estimate the chance a randomly selected student in this class qualifies for an advanced workshop.",
+  "experiment": "Raise the cutoff one point past a student’s score. The qualifying count falls.",
+  "formula": "qualifying students ÷ class size",
+  "prediction": {
+    "question": "Scores are 55, 70, 80, 95. What’s the chance of picking a score of at least 80?",
+    "options": [
+      "25%",
+      "75%",
+      "50%"
+    ],
+    "correct": 2,
+    "why": "Both 80 and 95 qualify. Two of four equally likely outcomes give 50%."
+  },
+  "challenge": {
+    "prompt": "Return the fraction from 0 to 1 of scores at or above cutoff. Include ties.",
+    "starter": "hits = sum(s > cutoff for s in scores)\nresult = hits / len(scores)",
+    "hint": "Use >= to count a mark exactly on the cutoff."
+  }
+}

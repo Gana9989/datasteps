@@ -38,6 +38,7 @@ def _run_lesson(source):
 _run_lesson(_lesson_source)
 `
 let runtime,
+  statisticsLoaded = false,
   adapterLoaded = false
 async function init() {
   try {
@@ -66,7 +67,17 @@ self.onmessage = async ({ data }) => {
       await runtime.loadPackage([...libs])
     }
     let raw
-    if (spec && spec.visual !== 'array-add') {
+    if (spec?.module === 'statistics') {
+      if (!statisticsLoaded) {
+        const r = await fetch('/workers/statistics.py')
+        if (!r.ok) throw Error('The statistics checker could not load. Try again.')
+        await runtime.runPythonAsync(await r.text())
+        statisticsLoaded = true
+      }
+      runtime.globals.set('_lesson_spec', JSON.stringify(spec))
+      self.postMessage({ type: 'executing' })
+      raw = await runtime.runPythonAsync('run_statistics(_lesson_source, _lesson_spec)')
+    } else if (spec && spec.visual !== 'array-add') {
       if (!adapterLoaded) {
         const r = await fetch('/workers/course.py')
         if (!r.ok) throw Error('The lesson adapter could not load. Try again.')

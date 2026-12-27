@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PythonOutput, spec } from './lessons'
+import type { StatisticsSpec } from './statistics/types'
 
 type Job = {
   code: string
-  spec: ReturnType<typeof spec>
+  spec: ReturnType<typeof spec> | StatisticsSpec
   finish: (response: PythonOutput) => void
 }
 export function usePython() {
@@ -20,7 +21,8 @@ export function usePython() {
     ready.current = false
     setStatus('loading')
     setLoadingPackages(false)
-    const w = (worker.current = new Worker('/workers/python.js'))
+    const w = new Worker('/workers/python.js')
+    worker.current = w
     const finish = (response: PythonOutput) => {
       clearTimeout(timer.current)
       const last = job.current

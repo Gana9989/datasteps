@@ -1,0 +1,36 @@
+{
+  "id": "mean",
+  "title": "Mean",
+  "group": "Center",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Where do the scores balance?",
+  "concept": "Imagine sharing the total points equally. Each student would get the mean, so even one changed score moves the line.",
+  "application": "A teacher uses the class mean to compare quizzes of the same difficulty.",
+  "experiment": "Raise Ava’s score by 8. With eight students the mean rises by one point.",
+  "formula": "sum of scores ÷ count",
+  "prediction": {
+    "question": "Four scores average 70. One score goes up by 12. What’s the new mean?",
+    "options": [
+      "71",
+      "73",
+      "82"
+    ],
+    "correct": 1,
+    "why": "The total grows by 12 and the same four people share the increase. Each gets 3 more points."
+  },
+  "challenge": {
+    "prompt": "Find the mean of the list scores. Save the number in result.",
+    "starter": "result = sum(scores)",
+    "hint": "You have the total. How many students share it? Try len(scores)."
+  }
+}

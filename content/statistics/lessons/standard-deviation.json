@@ -1,0 +1,36 @@
+{
+  "id": "standard-deviation",
+  "title": "Standard deviation",
+  "group": "Spread",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Measure spread in points",
+  "concept": "Take the square root of the variance to get back to the units of the scores. The shaded band extends one standard deviation either side of the mean.",
+  "application": "A teacher uses the spread in points to put a 5-point difference into context.",
+  "experiment": "Change a score. Watch how the band changes width, then compare population and sample estimates.",
+  "formula": "√variance",
+  "prediction": {
+    "question": "If the variance is 36 points², what’s the standard deviation?",
+    "options": [
+      "6 points",
+      "18 points",
+      "36 points"
+    ],
+    "correct": 0,
+    "why": "The square root of 36 is 6. Standard deviation uses the same units as the marks."
+  },
+  "challenge": {
+    "prompt": "Compute the population standard deviation of scores.",
+    "starter": "import numpy as np\nresult = np.var(scores)",
+    "hint": "Use np.std for standard deviation, or take the square root of population variance."
+  }
+}

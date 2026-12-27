@@ -1,0 +1,36 @@
+{
+  "id": "outliers",
+  "title": "Outliers",
+  "group": "Spread",
+  "chart": "box",
+  "scores": [
+    22,
+    78,
+    82,
+    75,
+    80,
+    85,
+    84,
+    79
+  ],
+  "headline": "Spot unusual scores",
+  "concept": "The box holds the middle half of the marks. Its width is the interquartile range (IQR). We flag values more than 1.5 IQRs past either end of the box.",
+  "application": "An unusual mark might be a data entry mistake or an important observation. Investigate before removing it.",
+  "experiment": "Bring the lowest score closer to its classmates. Watch for the moment it crosses a fence.",
+  "formula": "fences = Q1 − 1.5 IQR, Q3 + 1.5 IQR",
+  "prediction": {
+    "question": "Q1 is 60 and Q3 is 80. Which score falls outside the fences?",
+    "options": [
+      "30",
+      "29",
+      "100"
+    ],
+    "correct": 1,
+    "why": "The IQR is 20. The fences are 30 and 110, so 29 is outside. A mark on a fence stays inside."
+  },
+  "challenge": {
+    "prompt": "Find the interquartile range of scores. Use NumPy’s default linear percentiles.",
+    "starter": "import numpy as np\nq1, q3 = np.percentile(scores, [25, 75])\nresult = q3 + q1",
+    "hint": "The width of the box is the upper quartile minus the lower quartile."
+  }
+}

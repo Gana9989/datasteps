@@ -1,0 +1,36 @@
+{
+  "id": "variance",
+  "title": "Variance",
+  "group": "Spread",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Why square the gaps?",
+  "concept": "Subtract the mean from each score. Squaring makes every gap count positively and gives more weight to large gaps. Average the squares for population variance.",
+  "application": "Two classes can have the same average but very different spreads. A larger variance signals less uniform results.",
+  "experiment": "Move a score away from the mean. Switch to sample to divide by n − 1 when estimating population variance from a random sample.",
+  "formula": "sum of squared gaps ÷ divisor",
+  "prediction": {
+    "question": "Scores are 60 and 80. What’s their population variance?",
+    "options": [
+      "10",
+      "200",
+      "100"
+    ],
+    "correct": 2,
+    "why": "The mean is 70. Both squared gaps are 100, so their average is 100 points²."
+  },
+  "challenge": {
+    "prompt": "Compute the population variance of scores, using every score as the whole class.",
+    "starter": "import numpy as np\nresult = np.var(scores, ddof=1)",
+    "hint": "For a population, use the full count as the divisor. NumPy subtracts ddof from the count."
+  }
+}

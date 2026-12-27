@@ -1,0 +1,44 @@
+{
+  "id": "distributions",
+  "title": "Distributions",
+  "group": "Chance & data",
+  "chart": "histogram",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76,
+    67,
+    71,
+    70,
+    93,
+    89,
+    62,
+    58,
+    74
+  ],
+  "headline": "See the shape of a class",
+  "concept": "A histogram groups marks into equal-width intervals called bins. A taller bar means more marks in that interval. The final bin includes 100.",
+  "application": "A teacher can look for clusters or a long tail before choosing which material to revisit.",
+  "experiment": "Change the bin count. Peaks can appear or disappear even though the scores stay the same.",
+  "formula": "each bar = scores in its interval",
+  "prediction": {
+    "question": "A bin covers 60 up to, but excluding, 80. How many of 59, 60, 72, 80 belong there?",
+    "options": [
+      "2",
+      "3",
+      "4"
+    ],
+    "correct": 0,
+    "why": "60 and 72 belong in the bin. 80 starts the next interval."
+  },
+  "challenge": {
+    "prompt": "Make a histogram of scores using bins equal-width bins over 0 to 100. Return the largest bin count.",
+    "starter": "import numpy as np\ncounts, edges = np.histogram(scores,\n    bins=bins, range=(0, 100))\nresult = counts.sum()",
+    "hint": "Summing the counts gives the whole class. Try the maximum count instead."
+  }
+}

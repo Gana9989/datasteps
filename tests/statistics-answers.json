@@ -1,0 +1,14 @@
+{
+  "mean": "result = sum(scores) / len(scores)",
+  "median": "import numpy as np\nresult = np.median(scores)",
+  "mode": "from collections import Counter\nresult = max(Counter(scores).values())",
+  "variance": "import numpy as np\nresult = np.var(scores)",
+  "standard-deviation": "import numpy as np\nresult = np.std(scores)",
+  "outliers": "import numpy as np\nq1, q3 = np.percentile(scores, [25,75])\nresult = q3 - q1",
+  "probability": "result = sum(s >= cutoff for s in scores)/len(scores)",
+  "distributions": "import numpy as np\nresult = np.histogram(scores, bins=bins, range=(0, 100))[0].max()",
+  "sampling": "result = sum(sample)/len(sample)",
+  "correlation": "import numpy as np\nresult = np.corrcoef(hours, scores)[0,1]",
+  "covariance": "import numpy as np\nresult = np.cov(hours,scores,ddof=0)[0,1]",
+  "hypothesis-testing": "from math import comb\nresult = sum(comb(n,i) for i in range(k,n+1))/2**n"
+}

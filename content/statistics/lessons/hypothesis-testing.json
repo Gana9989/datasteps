@@ -1,0 +1,38 @@
+{
+  "id": "hypothesis-testing",
+  "title": "Hypothesis testing",
+  "group": "Inference",
+  "chart": "binomial",
+  "scores": [
+    80,
+    65,
+    92,
+    83,
+    88,
+    55,
+    80,
+    86,
+    90,
+    95
+  ],
+  "headline": "Is the pass count surprising?",
+  "concept": "Assume independent students with a 50% pass chance each. We test whether the rate is higher. The p-value is the chance under that assumption of this many passes or more.",
+  "application": "A school can check a new cohort against a fixed benchmark. Choose the significance level α before collecting data. A small p-value alone cannot establish a cause.",
+  "experiment": "A score of 80 passes. Change one failing mark to 80 and inspect the shaded tail. Compare p with α.",
+  "formula": "p = P(X ≥ observed passes | rate = ½)",
+  "prediction": {
+    "question": "A one-sided test gives p = 0.055. With α = 0.05, what’s the decision?",
+    "options": [
+      "Reject the null",
+      "Fail to reject the null",
+      "The null is proven"
+    ],
+    "correct": 1,
+    "why": "0.055 exceeds 0.05. There is insufficient evidence to reject the benchmark, which does not prove it is true."
+  },
+  "challenge": {
+    "prompt": "For n students with a 50% pass chance, compute the exact probability of at least k passes. Include k itself.",
+    "starter": "from math import comb\nresult = sum(comb(n, i) for i in\n    range(k + 1, n + 1)) / 2**n",
+    "hint": "Each count i has comb(n, i) equally weighted arrangements. Begin the sum at k."
+  }
+}

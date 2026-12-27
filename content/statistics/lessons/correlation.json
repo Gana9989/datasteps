@@ -1,0 +1,46 @@
+{
+  "id": "correlation",
+  "title": "Correlation",
+  "group": "Relationships",
+  "chart": "scatter",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "hours": [
+    5,
+    2,
+    8,
+    3,
+    6,
+    1,
+    7,
+    4
+  ],
+  "headline": "Do the dots follow a line?",
+  "concept": "Pearson’s r summarizes linear association from −1 to +1. A rising line gives a positive value. Zero can still hide a curved pattern.",
+  "application": "Study hours and scores may move together. The pattern alone cannot show that more study caused higher scores.",
+  "experiment": "Lower the mark of the student with the most study time. Watch the fitted line and r.",
+  "formula": "r = covariance ÷ (SD hours × SD marks)",
+  "prediction": {
+    "question": "Hours are 1, 2, 3. Scores are 90, 80, 70. What is Pearson’s r?",
+    "options": [
+      "0",
+      "+1",
+      "−1"
+    ],
+    "correct": 2,
+    "why": "Every extra hour corresponds to exactly ten fewer points. The three dots lie on a falling line."
+  },
+  "challenge": {
+    "prompt": "Find Pearson’s r between hours and scores. Return a single number.",
+    "starter": "import numpy as np\nmatrix = np.corrcoef(hours, scores)\nresult = matrix[0, 0]",
+    "hint": "The diagonal compares a variable with itself. Try row 0 and column 1."
+  }
+}

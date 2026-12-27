@@ -1,0 +1,36 @@
+{
+  "id": "sampling",
+  "title": "Sampling",
+  "group": "Chance & data",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Can a few represent the class?",
+  "concept": "A sample is a subset of the class. Each draw selects students at random without replacement. The sample mean varies across draws.",
+  "application": "A school can use a random sample to estimate typical performance when testing everyone is impractical.",
+  "experiment": "Draw several samples. Increase the size to the whole class and try drawing again.",
+  "formula": "sample mean − class mean",
+  "prediction": {
+    "question": "You sample all eight students without replacement. How far is the sample mean from the class mean?",
+    "options": [
+      "It depends on the order",
+      "0 points",
+      "8 points"
+    ],
+    "correct": 1,
+    "why": "The sample now contains exactly the class, so both means use the same values."
+  },
+  "challenge": {
+    "prompt": "Use sample to find the average mark of the selected students only.",
+    "starter": "result = sum(scores) / len(scores)",
+    "hint": "Use the list sample in both the numerator and the denominator."
+  }
+}

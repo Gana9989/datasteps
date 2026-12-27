@@ -1,0 +1,36 @@
+{
+  "id": "mode",
+  "title": "Mode",
+  "group": "Center",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Which mark repeats most?",
+  "concept": "Count how often each mark appears. Every mark tied for the highest count is a mode. When all appear once, we report no repeated mode.",
+  "application": "A teacher checks the most common score to see where students cluster.",
+  "experiment": "Give two students the same new mark to create a tie.",
+  "formula": "most frequent repeated value(s)",
+  "prediction": {
+    "question": "Which marks are modes of 65, 65, 72, 80, 80?",
+    "options": [
+      "65 and 80",
+      "72",
+      "80 only"
+    ],
+    "correct": 0,
+    "why": "Both 65 and 80 appear twice, more often than 72."
+  },
+  "challenge": {
+    "prompt": "Find how many times the most frequent mark appears. Save the count, even for a tie.",
+    "starter": "from collections import Counter\ncounts = Counter(scores)\nresult = max(counts)",
+    "hint": "The keys are scores. Get the counts with counts.values()."
+  }
+}

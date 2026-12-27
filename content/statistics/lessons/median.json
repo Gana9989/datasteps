@@ -1,0 +1,36 @@
+{
+  "id": "median",
+  "title": "Median",
+  "group": "Center",
+  "chart": "column",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "headline": "Find the middle score",
+  "concept": "Sort the marks from low to high. The middle mark is the median. With two middle marks, take their average.",
+  "application": "When one student misses a quiz and scores zero, the median can still describe a typical result.",
+  "experiment": "Lower the smallest score to zero. Compare the median with the mean.",
+  "formula": "middle of sorted scores",
+  "prediction": {
+    "question": "The scores are 50, 60, 80 and 99. The 99 becomes 100. What’s the new median?",
+    "options": [
+      "60",
+      "72.5",
+      "70"
+    ],
+    "correct": 2,
+    "why": "The two middle values stay at 60 and 80. Their midpoint is 70."
+  },
+  "challenge": {
+    "prompt": "Find the median of scores, including when there are two middle values.",
+    "starter": "import numpy as np\nresult = np.mean(scores)",
+    "hint": "NumPy has a median function that handles odd and even lengths."
+  }
+}

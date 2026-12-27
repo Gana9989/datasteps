@@ -1,0 +1,46 @@
+{
+  "id": "covariance",
+  "title": "Covariance",
+  "group": "Relationships",
+  "chart": "scatter",
+  "scores": [
+    80,
+    65,
+    92,
+    72,
+    88,
+    55,
+    80,
+    76
+  ],
+  "hours": [
+    5,
+    2,
+    8,
+    3,
+    6,
+    1,
+    7,
+    4
+  ],
+  "headline": "Which way do pairs move?",
+  "concept": "Center both variables on their means. Multiply each pair of gaps and average the products for population covariance. Matching signs contribute positively.",
+  "application": "A teacher can check whether study time and marks tend to rise together. Changing hours to minutes multiplies the covariance by 60.",
+  "experiment": "Move a mark across the horizontal mean line. Notice which points contribute positively or negatively.",
+  "formula": "sum of paired gap products ÷ divisor",
+  "prediction": {
+    "question": "Hours are 1 and 3. Marks are 60 and 80. What is the population covariance?",
+    "options": [
+      "10",
+      "20",
+      "0"
+    ],
+    "correct": 0,
+    "why": "The centered pairs are (−1, −10) and (1, 10). Both products are 10, so their average is 10 hour-points."
+  },
+  "challenge": {
+    "prompt": "Find population covariance between hours and scores. Return one number.",
+    "starter": "import numpy as np\nresult = np.cov(hours, scores)[0, 1]",
+    "hint": "NumPy’s default uses the sample divisor. Set ddof=0 for a population."
+  }
+}
