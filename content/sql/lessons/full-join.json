@@ -1,0 +1,114 @@
+{
+  "id": "full-join",
+  "title": "FULL OUTER JOIN",
+  "group": "Joining tables",
+  "database": "shop",
+  "sources": [
+    {
+      "table": "customers",
+      "alias": "c"
+    },
+    {
+      "table": "orders",
+      "alias": "o"
+    }
+  ],
+  "mysql": "SQLite here supports FULL OUTER JOIN. MySQL 8 has no native FULL JOIN. The example below uses UNION ALL to add just the unmatched right rows to a left join, keeping duplicate purchases.",
+  "steps": [
+    {
+      "title": "Reconcile both lists",
+      "explanation": "A full join keeps every matched pair and the unmatched records on both sides. A missing order marks a non-buyer, while a missing name marks the guest.",
+      "code": "SELECT c.name, o.id AS order_id\nFROM customers c\nFULL OUTER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY c.id IS NULL, c.id, o.id;",
+      "operation": "Keep both sides",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          1,
+          103
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          null,
+          104
+        ]
+      ]
+    },
+    {
+      "title": "Check only the gaps",
+      "explanation": "A matched row has two IDs. Testing for either missing ID leaves Ben, Leo and the guest order.",
+      "code": "SELECT c.name, o.id AS order_id\nFROM customers c\nFULL OUTER JOIN orders o\n  ON c.id = o.customer_id\nWHERE c.id IS NULL OR o.id IS NULL\nORDER BY c.id IS NULL, c.id, o.id;",
+      "operation": "Unmatched on either side",
+      "links": [
+        [
+          2,
+          null
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          null,
+          104
+        ]
+      ]
+    },
+    {
+      "title": "Label guest purchases",
+      "explanation": "COALESCE picks the first non-NULL value. It gives the guest a readable label while leaving missing totals empty.",
+      "code": "SELECT COALESCE(c.name, 'Guest') AS shopper,\n       o.total\nFROM customers c\nFULL OUTER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY c.id IS NULL, c.id, o.id;",
+      "operation": "Label the guest",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          1,
+          103
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          null,
+          104
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use FULL OUTER JOIN to show name and total for all matches and all unmatched rows. Preserve NULL values.",
+    "starter": "SELECT c.name, o.total\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+    "hint": "Both the guest checkout and the customers without orders belong in this report.",
+    "requires": [
+      "FULL",
+      "JOIN"
+    ],
+    "ordered": false
+  },
+  "mysqlExample": "SELECT c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id\nUNION ALL\nSELECT c.name, o.id AS order_id\nFROM orders o\nLEFT JOIN customers c ON c.id = o.customer_id\nWHERE c.id IS NULL;"
+}

@@ -1,0 +1,16 @@
+{
+  "select": "SELECT name, science AS score FROM students;",
+  "where": "SELECT name,science FROM students WHERE science >= 83;",
+  "order-by": "SELECT name,science FROM students ORDER BY science DESC LIMIT 3;",
+  "group-by": "SELECT region,MAX(amount) AS peak FROM sales GROUP BY region;",
+  "having": "SELECT region,SUM(amount) AS revenue FROM sales GROUP BY region HAVING COUNT(*) >= 2;",
+  "inner-join": "SELECT c.name, o.id AS order_id\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+  "left-join": "SELECT c.name, o.total\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+  "right-join": "SELECT o.id, c.name, o.total\nFROM customers c\nRIGHT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+  "full-join": "SELECT c.name, o.total\nFROM customers c\nFULL OUTER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+  "cross-join": "SELECT p.item, c.color\nFROM products p\nCROSS JOIN colors c\nWHERE c.color = 'Gold'\nORDER BY p.id, c.id;",
+  "self-join": "SELECT e.name, m.name AS manager\nFROM employees e\nINNER JOIN employees m\n  ON e.manager_id = m.id\nWHERE m.name = 'Uma';",
+  "subqueries": "SELECT name, science FROM students WHERE science > (SELECT AVG(science) FROM students);",
+  "ctes": "WITH totals AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT region, revenue FROM totals ORDER BY revenue ASC LIMIT 1;",
+  "windows": "SELECT name,RANK() OVER (ORDER BY salary DESC) AS place FROM employees;"
+}

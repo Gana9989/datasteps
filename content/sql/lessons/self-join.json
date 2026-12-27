@@ -1,0 +1,96 @@
+{
+  "id": "self-join",
+  "title": "Self join",
+  "group": "Joining tables",
+  "database": "office",
+  "sources": [
+    {
+      "table": "employees",
+      "alias": "e"
+    },
+    {
+      "table": "employees",
+      "alias": "m"
+    }
+  ],
+  "mysql": "A self join uses two aliases for the same table. This pattern uses standard JOIN syntax in both engines. There is no SELF JOIN keyword.",
+  "steps": [
+    {
+      "title": "Read one table twice",
+      "explanation": "Think of e as the employee and m as the manager. Each employee’s manager_id points to the id on the second copy.",
+      "code": "SELECT e.name, m.name AS manager\nFROM employees e\nINNER JOIN employees m\n  ON e.manager_id = m.id\nORDER BY e.id;",
+      "operation": "Employee → manager",
+      "links": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "title": "Keep the team lead",
+      "explanation": "Uma has no manager. Switching to LEFT JOIN keeps her name with NULL in the manager column.",
+      "code": "SELECT e.name, m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.id\nORDER BY e.id;",
+      "operation": "Include the top of the tree",
+      "links": [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "title": "Find direct reports",
+      "explanation": "Filter the manager alias to Ira. This keeps the employees who report directly to her.",
+      "code": "SELECT e.name, m.name AS manager\nFROM employees e\nINNER JOIN employees m\n  ON e.manager_id = m.id\nWHERE m.name = 'Ira'\nORDER BY e.id;",
+      "operation": "Reports to Ira",
+      "links": [
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Join employees to itself. Show employee name and manager name as manager for people reporting directly to Uma.",
+    "starter": "SELECT e.name, m.name AS manager\nFROM employees e\nINNER JOIN employees m\n  ON e.manager_id = m.id\nORDER BY e.id;",
+    "hint": "Filter the manager alias for Uma. Use the employee alias for the first column.",
+    "requires": [
+      "JOIN"
+    ],
+    "ordered": false
+  }
+}

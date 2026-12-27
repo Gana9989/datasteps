@@ -1,0 +1,102 @@
+{
+  "id": "group-by",
+  "title": "GROUP BY",
+  "group": "Query basics",
+  "database": "sales",
+  "sources": [
+    {
+      "table": "sales"
+    }
+  ],
+  "mysql": "MySQL normally checks that selected columns are grouped or functionally dependent on the group. SQLite permits bare columns that can return an arbitrary row. Group every non-aggregate field in these exercises.",
+  "steps": [
+    {
+      "title": "Count the receipts",
+      "explanation": "The sales lead wants one line per region. COUNT(*) counts every receipt inside each group.",
+      "code": "SELECT region, COUNT(*) AS deals\nFROM sales\nGROUP BY region\nORDER BY region;",
+      "operation": "Count by region",
+      "links": [
+        [
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "Total the revenue",
+      "explanation": "SUM adds amounts inside each region. The three West receipts contribute 120, 180 and 60 dollars.",
+      "code": "SELECT region, SUM(amount) AS revenue\nFROM sales\nGROUP BY region\nORDER BY region;",
+      "operation": "Sum by region",
+      "links": [
+        [
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "Compare typical sales",
+      "explanation": "AVG divides each region’s total by its receipt count. North has only one sale, so its mean is 150.",
+      "code": "SELECT region, AVG(amount) AS mean_sale\nFROM sales\nGROUP BY region\nORDER BY region;",
+      "operation": "Average by region",
+      "links": [
+        [
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Return region and its largest sale as peak. Use GROUP BY and MAX.",
+    "starter": "SELECT region, MIN(amount) AS peak\nFROM sales\nGROUP BY region;",
+    "hint": "MAX picks the highest amount in each group.",
+    "requires": [
+      "GROUP BY",
+      "MAX"
+    ],
+    "ordered": false
+  }
+}

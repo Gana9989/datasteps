@@ -1,0 +1,16 @@
+[
+  "select",
+  "where",
+  "order-by",
+  "group-by",
+  "having",
+  "inner-join",
+  "left-join",
+  "right-join",
+  "full-join",
+  "cross-join",
+  "self-join",
+  "subqueries",
+  "ctes",
+  "windows"
+]

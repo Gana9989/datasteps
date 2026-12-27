@@ -1,0 +1,87 @@
+{
+  "id": "ctes",
+  "title": "Common table expressions",
+  "group": "Analytical SQL",
+  "database": "sales",
+  "sources": [
+    {
+      "table": "sales"
+    }
+  ],
+  "mysql": "MySQL 8 and SQLite support WITH. CTEs last for one statement. Run the WITH block and its final SELECT together.",
+  "steps": [
+    {
+      "title": "Name a temporary result",
+      "explanation": "WITH gives the grouped receipts the name totals. The final SELECT reads that result like a table.",
+      "code": "WITH totals AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT * FROM totals\nORDER BY region;",
+      "operation": "Name the totals",
+      "links": [
+        [
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "Filter by the new name",
+      "explanation": "The outer query can refer to revenue like a column. Keep regions that brought in at least 200 dollars.",
+      "code": "WITH totals AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT region, revenue FROM totals\nWHERE revenue >= 200\nORDER BY region;",
+      "operation": "Filter the summary",
+      "links": [
+        [
+          [
+            2,
+            5
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "Find the strongest region",
+      "explanation": "Sort the temporary result by revenue. LIMIT 1 keeps West with 360 dollars.",
+      "code": "WITH totals AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT region, revenue FROM totals\nORDER BY revenue DESC\nLIMIT 1;",
+      "operation": "Largest regional total",
+      "links": [
+        [
+          [
+            1,
+            3,
+            6
+          ]
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use a CTE to return region and revenue for the lowest-revenue region. Sort by revenue and keep one row.",
+    "starter": "WITH totals AS (\n  SELECT region, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY region\n)\nSELECT region, revenue FROM totals\nORDER BY revenue DESC\nLIMIT 1;",
+    "hint": "Use ascending order to put the smallest total first.",
+    "requires": [
+      "WITH",
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "ordered": false
+  }
+}

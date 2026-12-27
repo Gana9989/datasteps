@@ -1,0 +1,84 @@
+{
+  "id": "order-by",
+  "title": "ORDER BY",
+  "group": "Query basics",
+  "database": "school",
+  "sources": [
+    {
+      "table": "students"
+    }
+  ],
+  "mysql": "Both engines support LIMIT and multiple sort keys. Give tied rows a unique final sort key when their order matters.",
+  "steps": [
+    {
+      "title": "Sort from low to high",
+      "explanation": "ORDER BY moves whole rows together. ASC puts the lowest score first, and name settles ties.",
+      "code": "SELECT name, math\nFROM students\nORDER BY math ASC, name;",
+      "operation": "Lowest first",
+      "links": [
+        [
+          2
+        ],
+        [
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "title": "Build a leaderboard",
+      "explanation": "DESC brings the highest score to the top. Ava comes before Leo because the second key still sorts names alphabetically.",
+      "code": "SELECT name, math\nFROM students\nORDER BY math DESC, name;",
+      "operation": "Highest first",
+      "links": [
+        [
+          3
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "title": "Keep just the leaders",
+      "explanation": "LIMIT acts on the sorted rows. A two-place shortlist leaves Mia and Ava.",
+      "code": "SELECT name, math\nFROM students\nORDER BY math DESC, name\nLIMIT 2;",
+      "operation": "Keep the top two",
+      "links": [
+        [
+          3
+        ],
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Return name and science for the three highest Science marks. Sort highest first.",
+    "starter": "SELECT name, science\nFROM students\nORDER BY science\nLIMIT 3;",
+    "hint": "Change the direction of the Science sort.",
+    "requires": [
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "ordered": true
+  }
+}

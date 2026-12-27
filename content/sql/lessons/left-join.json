@@ -1,0 +1,100 @@
+{
+  "id": "left-join",
+  "title": "LEFT JOIN",
+  "group": "Joining tables",
+  "database": "shop",
+  "sources": [
+    {
+      "table": "customers",
+      "alias": "c"
+    },
+    {
+      "table": "orders",
+      "alias": "o"
+    }
+  ],
+  "mysql": "LEFT JOIN and LEFT OUTER JOIN are equivalent here and in MySQL. A condition on the right table in WHERE can drop the NULL rows.",
+  "steps": [
+    {
+      "title": "Keep every customer",
+      "explanation": "A left join keeps every row from customers. Ben and Leo have no matching order, so the order ID is NULL.",
+      "code": "SELECT c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY c.id, o.id;",
+      "operation": "Keep the left side",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          1,
+          103
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "title": "Count orders per person",
+      "explanation": "COUNT(o.id) skips missing order IDs. Ben and Leo each get zero, while Ava gets two.",
+      "code": "SELECT c.name, COUNT(o.id) AS purchases\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nGROUP BY c.id, c.name\nORDER BY c.id;",
+      "operation": "Count non-missing IDs",
+      "links": [
+        [
+          1,
+          [
+            101,
+            103
+          ]
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "title": "Find shoppers without orders",
+      "explanation": "Keep only rows where the order ID is missing. This gives the store a list of customers to contact about a first order.",
+      "code": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NULL\nORDER BY c.id;",
+      "operation": "Find unmatched customers",
+      "links": [
+        [
+          2,
+          null
+        ],
+        [
+          4,
+          null
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use LEFT JOIN to show name and total for every customer, including those without orders. Keep NULL totals.",
+    "starter": "SELECT c.name, o.total\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+    "hint": "Preserve the customers side of the join.",
+    "requires": [
+      "LEFT",
+      "JOIN"
+    ],
+    "ordered": false
+  }
+}

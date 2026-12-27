@@ -1,0 +1,89 @@
+{
+  "id": "right-join",
+  "title": "RIGHT JOIN",
+  "group": "Joining tables",
+  "database": "shop",
+  "sources": [
+    {
+      "table": "customers",
+      "alias": "c"
+    },
+    {
+      "table": "orders",
+      "alias": "o"
+    }
+  ],
+  "mysql": "This SQLite build and MySQL support RIGHT JOIN. To run this logic on older SQLite builds, swap the table order and use LEFT JOIN.",
+  "steps": [
+    {
+      "title": "Keep every order",
+      "explanation": "Orders is on the right of the join. The guest checkout survives with a NULL customer name.",
+      "code": "SELECT c.name, o.id AS order_id\nFROM customers c\nRIGHT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+      "operation": "Keep the right side",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          1,
+          103
+        ],
+        [
+          null,
+          104
+        ]
+      ]
+    },
+    {
+      "title": "Trace guest revenue",
+      "explanation": "The order total still exists when its customer name is missing. The last 60 dollars would disappear in an inner join.",
+      "code": "SELECT c.name, o.total\nFROM customers c\nRIGHT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+      "operation": "Retain guest spending",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          1,
+          103
+        ],
+        [
+          null,
+          104
+        ]
+      ]
+    },
+    {
+      "title": "Isolate the unmatched order",
+      "explanation": "Filter for a missing customer record after the join. The order ID tells the store which checkout was anonymous.",
+      "code": "SELECT o.id, o.total\nFROM customers c\nRIGHT JOIN orders o\n  ON c.id = o.customer_id\nWHERE c.id IS NULL;",
+      "operation": "Find guest checkouts",
+      "links": [
+        [
+          null,
+          104
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use RIGHT JOIN to list order id, customer name and total for every order, including guests.",
+    "starter": "SELECT o.id, c.name, o.total\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+    "hint": "Orders is the right table. Keep it even when a customer is missing.",
+    "requires": [
+      "RIGHT",
+      "JOIN"
+    ],
+    "ordered": false
+  }
+}

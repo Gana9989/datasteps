@@ -1,0 +1,65 @@
+{
+  "id": "where",
+  "title": "WHERE",
+  "group": "Query basics",
+  "database": "school",
+  "sources": [
+    {
+      "table": "students"
+    }
+  ],
+  "mysql": "Use = for equality in both engines. Check missing values with IS NULL. Text comparisons can vary with collation.",
+  "steps": [
+    {
+      "title": "Set a cutoff",
+      "explanation": "A higher practice group needs scores above 80. Only Mia clears that threshold in Math.",
+      "code": "SELECT name, math\nFROM students\nWHERE math > 80;",
+      "operation": "Above 80",
+      "links": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "title": "Include the boundary",
+      "explanation": "An inclusive cutoff also admits Ava and Leo. The equals sign is what keeps both marks of 80.",
+      "code": "SELECT name, math\nFROM students\nWHERE math >= 80;",
+      "operation": "At least 80",
+      "links": [
+        [
+          1
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "title": "Combine conditions",
+      "explanation": "Both tests must pass when you use AND. Restricting the shortlist to Blue removes Leo.",
+      "code": "SELECT name, math\nFROM students\nWHERE math >= 80\n  AND team = 'Blue';",
+      "operation": "Blue and at least 80",
+      "links": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Show name and science for students with at least 83 in Science. Use WHERE.",
+    "starter": "SELECT name, science\nFROM students\nWHERE science > 83;",
+    "hint": "Zoe scored exactly 83. Include the boundary.",
+    "requires": [
+      "WHERE"
+    ],
+    "ordered": false
+  }
+}

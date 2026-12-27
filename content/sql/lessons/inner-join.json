@@ -1,0 +1,84 @@
+{
+  "id": "inner-join",
+  "title": "INNER JOIN",
+  "group": "Joining tables",
+  "database": "shop",
+  "sources": [
+    {
+      "table": "customers",
+      "alias": "c"
+    },
+    {
+      "table": "orders",
+      "alias": "o"
+    }
+  ],
+  "mysql": "INNER JOIN works in both engines. A plain JOIN with an ON condition is also an inner join.",
+  "steps": [
+    {
+      "title": "Match the customer IDs",
+      "explanation": "The store links customers.id to orders.customer_id. Ava matches two orders, so the result contains two separate rows for her.",
+      "code": "SELECT c.name, o.id AS order_id\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+      "operation": "One row per match",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          1,
+          103
+        ]
+      ]
+    },
+    {
+      "title": "Read across both tables",
+      "explanation": "Each match can supply columns from either table. Follow the name from customers and the total from orders.",
+      "code": "SELECT c.name, o.total\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+      "operation": "Combine name and total",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          3,
+          102
+        ],
+        [
+          1,
+          103
+        ]
+      ]
+    },
+    {
+      "title": "Filter the matched pairs",
+      "explanation": "Only orders worth at least 40 qualify here. The guest order still has no matching customer, even though it is worth 60.",
+      "code": "SELECT c.name, o.total\nFROM customers c\nINNER JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.total >= 40\nORDER BY o.id;",
+      "operation": "Matched orders of 40 or more",
+      "links": [
+        [
+          1,
+          101
+        ],
+        [
+          3,
+          102
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Return customer name and order ID as order_id for matched orders only. Use an inner join and include repeat purchases.",
+    "starter": "SELECT c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nORDER BY o.id;",
+    "hint": "Join on the customer ID. Exclude unmatched rows from both tables.",
+    "requires": [
+      "JOIN"
+    ],
+    "ordered": false
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "subqueries",
+  "title": "Subqueries",
+  "group": "Analytical SQL",
+  "database": "school",
+  "sources": [
+    {
+      "table": "students"
+    }
+  ],
+  "mysql": "A scalar subquery should return one column and one row. MySQL raises an error on multiple rows. SQLite uses the first row, so use an aggregate when you need one benchmark.",
+  "steps": [
+    {
+      "title": "Calculate the benchmark",
+      "explanation": "The class average is 78.2. AVG reduces the five marks to a single number for comparison.",
+      "code": "SELECT AVG(math) AS benchmark\nFROM students;",
+      "operation": "Calculate the class mean",
+      "links": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      ]
+    },
+    {
+      "title": "Use a query inside WHERE",
+      "explanation": "The expression in parentheses supplies the benchmark. Each Math score is compared with that number, which changes as new marks arrive.",
+      "code": "SELECT name, math\nFROM students\nWHERE math > (\n  SELECT AVG(math) FROM students\n)\nORDER BY id;",
+      "operation": "Above the class mean",
+      "links": [
+        [
+          1
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "title": "Compare with a team",
+      "explanation": "The inner condition limits the benchmark to Blue. Its mean is 82, so only Mia clears it across the class.",
+      "code": "SELECT name, math\nFROM students\nWHERE math > (\n  SELECT AVG(math) FROM students\n  WHERE team = 'Blue'\n);",
+      "operation": "Above the Blue mean",
+      "links": [
+        [
+          3
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use a subquery to return name and science for students strictly above the class Science average.",
+    "starter": "SELECT name, science\nFROM students\nWHERE science > (\n  SELECT AVG(math) FROM students\n);",
+    "hint": "Calculate the average of science inside the parentheses.",
+    "requires": [
+      "SELECT",
+      "SELECT"
+    ],
+    "ordered": false
+  }
+}

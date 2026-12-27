@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "assets": "node scripts/assets.mjs && node scripts/prepare.mjs",
+    "assets": "node scripts/assets.mjs && node scripts/prepare.mjs && node scripts/sql-assets.mjs",
+    "lint": "biome lint app/sql components/sql lib/sql public/workers/sql* scripts/sql-assets.mjs tests/sql.test.mjs",
     "dev": "npm run assets && next dev --webpack",
     "build": "npm run assets && next build --webpack",
     "check": "tsc --noEmit",
@@ -19,9 +20,11 @@
     "next": "^16.1.6",
     "pyodide": "0.27.7",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22",
     "@types/react": "^19",

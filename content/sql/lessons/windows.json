@@ -1,0 +1,93 @@
+{
+  "id": "windows",
+  "title": "Window functions",
+  "group": "Analytical SQL",
+  "database": "office",
+  "sources": [
+    {
+      "table": "employees"
+    }
+  ],
+  "mysql": "MySQL 8 and SQLite support OVER, PARTITION BY and ranking functions. The ORDER BY inside OVER controls the calculation. Use an outer ORDER BY for display order.",
+  "steps": [
+    {
+      "title": "Keep individual salaries",
+      "explanation": "A window adds a summary to each employee’s row. PARTITION BY restarts the average for each department.",
+      "code": "SELECT name, dept, salary,\n  AVG(salary) OVER (\n    PARTITION BY dept\n  ) AS dept_avg\nFROM employees\nORDER BY dept, salary DESC, id;",
+      "operation": "Department mean per employee",
+      "links": [
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "title": "Rank within a department",
+      "explanation": "RANK gives the highest salary in each department first place. Dev and Ray earn the same amount, so they share second place.",
+      "code": "SELECT name, dept, salary,\n  RANK() OVER (\n    PARTITION BY dept\n    ORDER BY salary DESC\n  ) AS place\nFROM employees\nORDER BY dept, salary DESC, id;",
+      "operation": "Restart rank for each team",
+      "links": [
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "title": "Break ties consistently",
+      "explanation": "ROW_NUMBER gives each person a unique position. The smaller employee ID comes first when salaries tie.",
+      "code": "SELECT name, dept,\n  ROW_NUMBER() OVER (\n    PARTITION BY dept\n    ORDER BY salary DESC, id\n  ) AS place\nFROM employees\nORDER BY dept, salary DESC, id;",
+      "operation": "Unique positions per team",
+      "links": [
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Use RANK over all employees by descending salary. Return name and rank as place, keeping equal ranks for ties.",
+    "starter": "SELECT name,\n  RANK() OVER (\n    PARTITION BY dept\n    ORDER BY salary DESC\n  ) AS place\nFROM employees;",
+    "hint": "Leave out PARTITION BY to rank everyone together.",
+    "requires": [
+      "RANK",
+      "OVER"
+    ],
+    "ordered": false
+  }
+}

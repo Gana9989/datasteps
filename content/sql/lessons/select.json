@@ -1,0 +1,90 @@
+{
+  "id": "select",
+  "title": "SELECT",
+  "group": "Query basics",
+  "database": "school",
+  "sources": [
+    {
+      "table": "students"
+    }
+  ],
+  "mysql": "Both engines support SELECT, AS and DISTINCT. Use single quotes for text and simple, unquoted aliases for portability.",
+  "steps": [
+    {
+      "title": "Pick two columns",
+      "explanation": "The teacher needs a Math register. SELECT keeps the two named columns from students. Follow each name into the result.",
+      "code": "SELECT name, math\nFROM students;",
+      "operation": "Keep name and math",
+      "links": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "title": "Give a column a label",
+      "explanation": "AS changes a heading for this report. The gradebook still stores the original column as math.",
+      "code": "SELECT name, math AS score\nFROM students;",
+      "operation": "Rename math to score",
+      "links": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "title": "Find the different teams",
+      "explanation": "Several students share a team. DISTINCT collapses repeated values so each team appears once.",
+      "code": "SELECT DISTINCT team\nFROM students\nORDER BY team;",
+      "operation": "One row per team",
+      "links": [
+        [
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        [
+          [
+            2,
+            4
+          ]
+        ]
+      ]
+    }
+  ],
+  "challenge": {
+    "prompt": "Return name and science, in that order, for every student. Label science as score.",
+    "starter": "SELECT name, math AS score\nFROM students;",
+    "hint": "Use the science column and put AS score after it.",
+    "requires": [
+      "SELECT"
+    ],
+    "ordered": false
+  }
+}
