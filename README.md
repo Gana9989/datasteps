@@ -2,7 +2,9 @@
 
 [Open the course](https://datasteps-learn.vercel.app/) · [Practice without saving](https://datasteps-learn.vercel.app/?practice=1) · Designed by [ganasai](https://www.linkedin.com/in/jogi-gana-sai-surya-b6bb36315/)
 
-All 29 lessons are available. The course uses 88 animated examples and 29 automatically checked challenges to teach Python, NumPy, pandas, Matplotlib and Seaborn.
+The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. Each lesson ends in a coding challenge. Both work in guest mode.
+
+See the [architecture and phased plan](docs/architecture.md) and [changelog](CHANGELOG.md). The production link follows `main`. To try a feature branch, open its Vercel preview or run it locally.
 
 ## Try the course
 
@@ -23,6 +25,25 @@ Choose a lesson from the course outline or search with Ctrl / Cmd + K. The first
 
 The plan changes at local midnight. Daily progress and the review queue stay in this browser alongside course progress. Code drafts last for the current visit. Practice mode keeps these changes in memory only.
 
+## Visual SQL Lab
+
+Choose **SQL Lab** in the header or open `/sql/`. For a concrete first exercise, open `/sql/?practice=1#left-join`, press **Step** three times, and watch what happens to Ben. He has no matching order, so the order ID is NULL. The next example counts only real order IDs.
+
+- The first five lessons cover SELECT, WHERE, ORDER BY, GROUP BY and HAVING. Explore inner, left, right, full outer, cross and self joins, then subqueries, common table expressions and window functions.
+- Click a value in the first result column to trace a guided example. Play, pause, step, reset or zoom. With reduced motion enabled, Run shows the complete result immediately. Custom queries replay the returned rows. Input tracing is reserved for exact guided queries with validated source links.
+- Use **Tables** to inspect the database. **Playground** switches between synthetic student, sales, employee and e-commerce datasets. A new in-memory database is created for each run. Editor drafts last until you reload or leave the page.
+- Use Ctrl or Cmd + K to search, Escape to dismiss a dialog, and Ctrl or Cmd + Enter to run. Drag the desktop divider or focus it and use the arrow keys. Enter resets its width. Resize the explanation from its bottom corner.
+- Select the flag, read the prompt, then **Run & check**. Compare the result with the target and use the hint. Each check considers column names and order, duplicate rows, NULLs, required operations and, where requested, row order. A second run includes an extra record in each table. These local checks are study aids and cannot prove equivalence for every possible database.
+- SQL progress uses `datasteps:v1:sql:<id>` and `datasteps:sql:current`. The Python course keeps its existing keys, 29-lesson completion total and review schedule. Both share the theme. Practice mode leaves saved progress alone. A preview and production have separate browser storage.
+
+## Database and AI configuration
+
+SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
+
+**SQLite & MySQL** explains dialect differences for the current lesson. The MySQL 8 practice snippets execute on SQLite here. For example, the full-join lesson uses a left join plus unmatched orders with UNION ALL for MySQL. See the [SQLite SELECT reference](https://www.sqlite.org/lang_select.html), [MySQL join syntax](https://dev.mysql.com/doc/refman/8.4/en/join.html) and [MySQL window functions](https://dev.mysql.com/doc/refman/8.4/en/window-functions.html).
+
+Hints are local. The proposed tutor and account sync are future phases. A future tutor must use a separate rate-limited service with server-side secrets and explicit permission to send a specific excerpt. Keep API keys out of client variables, static assets and version control.
+
 ## Run from source
 
 Use Node.js 22 or later and npm. From the project folder run
@@ -38,12 +59,17 @@ Open the local address printed by Next.js. For a different port use `npm run dev
 
 ```sh
 npm run assets
+npm run lint
 npm run check
 npm test
 npm run build
 ```
 
-Use the Next.js project root on Vercel with the default npm build command. The current live site was deployed manually from the static export. The export in `out/` also works on a static HTTP host at the root of an origin. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
+Assets are required before a standalone test run. The lint command checks Phase 1 files and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`.
+
+Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
+
+The export also works on a static HTTP host at the root of an origin. Serve directory indexes, JavaScript modules and WASM with the correct MIME types. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
 
 On Windows with Python installed, run **Open DataSteps.cmd** after building. The launcher serves the built folder locally and opens it in the default browser. Keep its window open during use.
 
@@ -53,13 +79,17 @@ On Windows with Python installed, run **Open DataSteps.cmd** after building. The
 app/                    Next.js page, layout and responsive styles
 components/             Course outline, step guide, canvas, editor and SVG art
 content/course.json     Module order and lesson titles
-content/warmups.json   Daily prediction choices and explanations
+content/warmups.json    Daily prediction choices and explanations
 content/datasets/       Shared student marks and team assignments
-content/lessons/        29 individual JSON files
+content/lessons/        29 individual Python course lessons
+content/sql/            SQL order, four databases and 14 lesson JSON files
+components/sql/         Result tables, playback, editor and lesson workspace
+lib/sql/                Worker lifecycle, SQL types and progress keys
 lib/                    Templates, progress, review scheduling, feedback and animation
 public/workers/         Worker, data adapters, chart rendering and checks
 scripts/assets.mjs      Stages Monaco, Pyodide and verified Python packages
 scripts/prepare.mjs     Builds scenes and comparison targets with Pyodide
+scripts/sql-assets.mjs  Stages SQLite and SQL highlighting, generates targets
 tests/                  Reference answers, edge cases, feedback and revision tests
 ```
 
@@ -76,3 +106,10 @@ The build reads the course outline and the corresponding JSON files. Existing ex
 5. Run the asset and test commands. The checks compare initial scenes with real Pyodide runs, exercise every challenge with both a failing starter and a passing solution, and verify animation coverage.
 
 Existing visual types need no new page code. A new visual model may require a renderer or worker adapter. The production build stages the locked Pyodide packages and the pinned Seaborn wheel from PyPI. After the build all required resources are served from the app’s own origin. The chart libraries load on first use. Caveat is included under its [SIL Open Font License](public/Caveat-LICENSE.txt).
+
+## Add a SQL lesson
+
+1. Put its ID in [the SQL catalog](content/sql/course.json). Create a matching JSON file using [LEFT JOIN](content/sql/lessons/left-join.json) as a template. Choose a database and input tables from [databases.json](content/sql/databases.json). The first column of each table is its primary key. The extra row is reserved for the second validation run.
+2. Write three guided steps, each with an explanation, operation label, SQL and `links`. There is one link entry per output row and one key per input. For example, `[2, null]` marks an unmatched customer and `[1, [101, 103]]` highlights both purchases in a group. Use a deterministic sort for traces.
+3. Add dialect guidance, a compatible `mysqlExample` if needed, a challenge, a runnable incorrect starter, hint, required keywords and an ordering rule. Put the reference answer in [sql-answers.json](tests/sql-answers.json) and independently calculated rows in [sql.test.mjs](tests/sql.test.mjs).
+4. Regenerate assets and run the checks above. Confirm source highlighting, missing matches, grade feedback and keyboard navigation in the browser. Existing SQL lesson patterns need no new route or renderer.
