@@ -5,21 +5,21 @@ import './globals.css'
 import './responsive.css'
 import './course.css'
 import './study.css'
+import './navigation.css'
 export const metadata: Metadata = {
   title: 'DataSteps — Learn data science visually',
   description:
-    'Explore 29 interactive Python, NumPy, pandas, Matplotlib and Seaborn lessons with real Python and instant feedback.',
+    'Explore 29 Python and data science lessons and 14 visual SQL lessons. Run Python and SQLite in your browser with instant feedback.',
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{if(localStorage.getItem('datasteps:theme')==='dark') document.documentElement.dataset.theme='dark'}catch{}",
-          }}
-        />
+        <script>
+          {
+            "try{if(localStorage.getItem('datasteps:theme')==='dark') document.documentElement.dataset.theme='dark'}catch{}"
+          }
+        </script>
         {children}
       </body>
     </html>

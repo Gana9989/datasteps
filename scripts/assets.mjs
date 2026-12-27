@@ -1,4 +1,4 @@
-// Serve Python, NumPy and the Python-only Monaco editor from our own origin.
+// Serve Python and the shared Monaco editor from our own origin. SQL stages its own language module.
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'

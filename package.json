@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "assets": "node scripts/assets.mjs && node scripts/prepare.mjs && node scripts/sql-assets.mjs",
-    "lint": "biome lint app/sql components/sql lib/sql public/workers/sql* scripts/sql-assets.mjs tests/sql.test.mjs",
+    "lint": "biome lint --diagnostic-level=warn app/layout.tsx components/Classroom.tsx components/CodeEditor.tsx next.config.ts scripts/assets.mjs app/navigation.css app/sql content/sql tests/sql-answers.json components/sql lib/sql lib/monaco.ts public/workers/sql.js public/workers/sql-engine.mjs scripts/sql-assets.mjs tests/sql.test.mjs",
     "dev": "npm run assets && next dev --webpack",
     "build": "npm run assets && next build --webpack",
     "check": "tsc --noEmit",

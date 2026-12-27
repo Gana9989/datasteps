@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Delta } from './Comparison'
 import { explainError, type Difference } from '@/lib/feedback'
-import Editor, { loader, type Monaco } from '@monaco-editor/react'
+import Editor from '@monaco-editor/react'
+import { configure } from '@/lib/monaco'
 import {
   Check,
   CodeXml,
@@ -15,34 +16,6 @@ import {
 import type { PythonOutput } from '@/lib/lessons'
 import type { usePython } from '@/lib/usePython'
 
-loader.config({ paths: { vs: '/runtime/vs' } })
-function configure(monaco: Monaco) {
-  for (const dark of [false, true])
-    monaco.editor.defineTheme(dark ? 'data-night' : 'data-day', {
-      base: dark ? 'vs-dark' : 'vs',
-      inherit: true,
-      rules: [
-        { token: 'keyword', foreground: dark ? 'cfa5ff' : '8246d2' },
-        { token: 'number', foreground: dark ? '7cb6ff' : '1267c9' },
-        { token: 'string', foreground: dark ? '6be3bc' : '09806a' },
-        { token: 'identifier', foreground: dark ? 'e1e6ff' : '24334c' },
-        { token: 'delimiter', foreground: dark ? 'ced1de' : '384058' },
-        {
-          token: 'comment',
-          foreground: dark ? '8996b1' : '758097',
-          fontStyle: 'italic',
-        },
-      ],
-      colors: {
-        'editor.background': dark ? '#191d2b' : '#ffffff',
-        'editor.foreground': dark ? '#f4f2fa' : '#252839',
-        'editorLineNumber.foreground': dark ? '#76809b' : '#9299ac',
-        'editorLineNumber.activeForeground': dark ? '#bcacff' : '#7561cd',
-        'editor.selectionBackground': dark ? '#3f3865' : '#e5dfff',
-        'editorCursor.foreground': '#8264fb',
-      },
-    })
-}
 type Props = {
   dark: boolean
   code: string
@@ -139,6 +112,7 @@ export default function CodeEditor({
     setCopied(true)
     setTimeout(() => setCopied(false), 1400)
   }
+  const preview = code.split('\n').map((text, i) => ({ text, line: i + 1 }))
   const running = python.running
   const failed = output?.error || feedback
   return (
@@ -147,6 +121,7 @@ export default function CodeEditor({
         <CodeXml size={21} strokeWidth={2.3} />
         <h2>{playground ? 'Python playground' : 'Python editor'}</h2>
         <button
+          type="button"
           className="icon-button ml-auto"
           title="Restore starter code"
           aria-label="Restore starter code"
@@ -155,6 +130,7 @@ export default function CodeEditor({
           <RotateCcw />
         </button>
         <button
+          type="button"
           className="icon-button"
           title={copied ? 'Copied' : 'Copy code'}
           aria-label="Copy code"
@@ -172,10 +148,10 @@ export default function CodeEditor({
           onChange={(v) => update(v ?? '')}
           loading={
             <pre className="preload">
-              {code.split('\n').map((s, i) => (
-                <span key={i}>
-                  <i>{i + 1}</i>
-                  {s}
+              {preview.map(({ text, line }) => (
+                <span key={line}>
+                  <i>{line}</i>
+                  {text}
                   {'\n'}
                 </span>
               ))}
@@ -228,6 +204,7 @@ export default function CodeEditor({
       {output && (
         <div className={'console ' + (failed ? 'failure' : '')} role="status">
           <button
+            type="button"
             className="icon-button"
             aria-label="Close output"
             onClick={dismiss}
@@ -271,7 +248,7 @@ export default function CodeEditor({
       )}
       <div className="run-bar flex items-center justify-between">
         {python.status === 'error' ? (
-          <button className="text-action" onClick={python.start}>
+          <button type="button" className="text-action" onClick={python.start}>
             Retry Python
           </button>
         ) : (
@@ -291,6 +268,7 @@ export default function CodeEditor({
           </span>
         )}
         <button
+          type="button"
           className="primary"
           onClick={running ? python.cancel : run}
           title={running ? 'Stop Python' : 'Run Python (Ctrl / ⌘ + Enter)'}

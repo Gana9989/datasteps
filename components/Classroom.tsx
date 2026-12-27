@@ -1,11 +1,12 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   BookOpen,
   CalendarDays,
   ChartNoAxesColumn,
   Check,
   CodeXml,
+  Database,
   Menu,
   Moon,
   Search,
@@ -81,10 +82,13 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
     done,
     popup === 'daily' || (session === 'daily' && !popup),
   )
+  // Read the latest study callbacks without restarting initialization on timer ticks.
+  const initStudy = useEffectEvent(study.init)
+  const startStudy = useEffectEvent(study.start)
   useEffect(() => {
     if (session === 'daily' && taskDay !== study.day) setSession('revision')
-    if (popup === 'daily') study.start()
-  }, [study.day, popup])
+    if (popup === 'daily') startStudy()
+  }, [study.day, popup, session, taskDay])
   const index = session ? lesson.steps.length : lab ? 0 : progress.step
   const test = lesson.steps.length === index
   const id =
@@ -99,10 +103,12 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
         : index)
   const draft = drafts[id] ?? { code: starter(lesson, index) }
   const defaultFrame = useRef(new Map<string, ReturnType<typeof example>>())
-  if (!defaultFrame.current.has(id))
-    defaultFrame.current.set(id, example(lesson, index))
-  const frame =
-    draft.output?.frame ?? draft.lastFrame ?? defaultFrame.current.get(id)!
+  let fallback = defaultFrame.current.get(id)
+  if (!fallback) {
+    fallback = example(lesson, index)
+    defaultFrame.current.set(id, fallback)
+  }
+  const frame = draft.output?.frame ?? draft.lastFrame ?? fallback
   const scene = draft.output?.scene ?? draft.lastScene
   const success = !!(
     test &&
@@ -115,13 +121,13 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
     const isolated =
       new URLSearchParams(location.search).get('practice') === '1'
     setPractice(isolated)
-    if (isolated) study.init(true, [])
+    if (isolated) initStudy(true, [])
     if (!isolated) {
       const stored = Object.fromEntries(
         lessons.map((l) => [l.id, loadProgress(l.id, l.steps.length)]),
       )
       setData(stored)
-      study.init(
+      initStudy(
         false,
         lessons.filter((l) => stored[l.id].complete).map((l) => l.id),
       )
@@ -276,6 +282,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
       >
         <header className="top flex items-center">
           <button
+            type="button"
             className="icon-button mobile-menu"
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close course' : 'Open course'}
@@ -289,13 +296,25 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
           <Brand />
           <nav className="flex items-center" aria-label="Main">
             <button
+              type="button"
               className={!lab && !session ? 'active' : ''}
               onClick={() => changeMode(false)}
             >
               <BookOpen />
               Learn
             </button>
+            <a
+              className="sql-entry"
+              href={practice ? '/sql/?practice=1' : '/sql/'}
+              aria-label="SQL Lab"
+            >
+              <Database size={18} aria-hidden="true" />
+              <span>
+                SQL<span className="sql-long"> Lab</span>
+              </span>
+            </a>
             <button
+              type="button"
               className={'today-link' + (session ? ' active' : '')}
               title="Daily challenge and smart revision"
               onClick={() => showStudy(session === 'revision')}
@@ -305,17 +324,16 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               {study.daily.finished ? (
                 <Check size={14} />
               ) : study.due.length > 0 ? (
-                <span
-                  className="due-dot"
-                  aria-label={study.due.length + ' due'}
-                >
+                <span className="due-dot" title={study.due.length + ' due'}>
                   {study.due.length}
+                  <span className="sr-only"> due</span>
                 </span>
               ) : (
                 <i />
               )}
             </button>
             <button
+              type="button"
               className={lab ? 'active' : ''}
               onClick={() => changeMode(true)}
             >
@@ -323,6 +341,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               Playground
             </button>
             <button
+              type="button"
               title={practice ? 'Practice without saving' : undefined}
               onClick={() => setPopup('progress')}
             >
@@ -332,6 +351,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
           </nav>
           <div className="tools flex items-center ml-auto">
             <button
+              type="button"
               className="search"
               aria-label="Search lessons"
               onClick={() => {
@@ -345,6 +365,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
             </button>
             <div className="divider" />
             <button
+              type="button"
               className="icon-button theme"
               title={dark ? 'Light mode' : 'Dark mode'}
               aria-label={dark ? 'Light mode' : 'Dark mode'}
@@ -434,7 +455,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
         <dialog
           ref={modal}
           onCancel={() => setPopup(null)}
-          onClick={(e) => {
+          onPointerDown={(e) => {
             if (e.currentTarget === e.target) setPopup(null)
           }}
           className={
@@ -462,6 +483,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                         : 'Search lessons'}
               </h2>
               <button
+                type="button"
                 className="icon-button"
                 aria-label="Close"
                 onClick={() => setPopup(null)}
@@ -519,6 +541,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                       )
                       return (
                         <button
+                          type="button"
                           key={r.module.id + r.title}
                           disabled={!target}
                           onClick={() => target && select(target)}
@@ -541,14 +564,19 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                     style={{ width: (100 * done.length) / countAll + '%' }}
                   />
                 </span>
-                <button className="review-link" onClick={() => showStudy(true)}>
+                <button
+                  type="button"
+                  className="review-link"
+                  onClick={() => showStudy(true)}
+                >
                   Smart revision <span>{study.due.length} due →</span>
                 </button>
                 <h3 className="mt-6 mb-3 font-bold">{lesson.title}</h3>
                 {lesson.steps.map((s, i) => (
                   <button
+                    type="button"
                     className="progress-step"
-                    key={i}
+                    key={s.title}
                     onClick={() => {
                       select(lesson)
                       go(i)
@@ -565,6 +593,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                   </button>
                 ))}
                 <button
+                  type="button"
                   className="progress-step"
                   onClick={() => {
                     select(lesson)
