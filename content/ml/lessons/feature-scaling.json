@@ -1,0 +1,25 @@
+{
+  "id": "feature-scaling",
+  "title": "Feature scaling",
+  "group": "Training",
+  "headline": "Give both features a fair scale",
+  "concept": "A difference of ten attendance points can dominate a difference of two hours. Standardizing measures each gap in training standard deviations. The axes keep their original units.",
+  "formula": "z = (hours − training mean) / training SD",
+  "experiment": "Switch from raw to standardized distances. Watch the neighbor lines shift and compare test accuracy. Scaling can change who votes.",
+  "application": "A recommendation system may combine minutes watched and quiz scores. Estimate the mean and spread on training data to avoid leaking test information.",
+  "prediction": {
+    "question": "If hours equals the training mean, what is its standardized value?",
+    "options": [
+      "1",
+      "0",
+      "The mean itself"
+    ],
+    "correct": 1,
+    "why": "Subtracting the mean gives zero, and dividing by the standard deviation keeps it zero."
+  },
+  "challenge": {
+    "prompt": "Use the training mean center and standard deviation sd to standardize hours. Assign the unrounded value to result.",
+    "starter": "result = hours / sd",
+    "hint": "Subtract center inside parentheses before dividing by sd."
+  }
+}

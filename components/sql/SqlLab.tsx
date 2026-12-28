@@ -1,4 +1,5 @@
 'use client'
+import MLLink from '../MLLink'
 import ProjectsLink from '../ProjectsLink'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -342,6 +343,7 @@ export default function SqlLab({
             Stats<span className="sql-long">Lab</span>
           </a>
           <ProjectsLink practice={practice} />
+          <MLLink practice={practice} />
         </nav>
         <div className="tools flex items-center ml-auto">
           <button
@@ -784,7 +786,14 @@ export default function SqlLab({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && matches[0]) select(matches[0])
+                    if (
+                      e.key === 'Enter' &&
+                      !e.nativeEvent.isComposing &&
+                      matches[0]
+                    ) {
+                      e.preventDefault()
+                      select(matches[0])
+                    }
                   }}
                 />
               </label>

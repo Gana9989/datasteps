@@ -68,11 +68,15 @@ self.onmessage = async ({ data }) => {
       await runtime.loadPackage([...libs])
     }
     let raw
-    if (spec?.module === 'statistics' || spec?.module === 'projects') {
+    if (
+      spec?.module === 'statistics' ||
+      spec?.module === 'projects' ||
+      spec?.module === 'ml'
+    ) {
       if (!statisticsLoaded) {
         const r = await fetch('/workers/statistics.py')
         if (!r.ok)
-          throw Error('The statistics checker could not load. Try again.')
+          throw Error('The exercise checker could not load. Try again.')
         await runtime.runPythonAsync(await r.text())
         statisticsLoaded = true
       }

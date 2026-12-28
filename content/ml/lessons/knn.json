@@ -1,0 +1,25 @@
+{
+  "id": "knn",
+  "title": "K-nearest neighbors",
+  "group": "Models",
+  "headline": "Ask the nearest students",
+  "concept": "The lines connect your student to the k closest training rows. Each neighbor votes using its actual mark. A majority of 70+ votes predicts 70+.",
+  "formula": "vote share = positive votes / k",
+  "experiment": "Try k = 1, then k = 11. Follow the lines to see which votes join and watch the irregular edges of each region.",
+  "application": "A study app could recommend examples used by learners with similar practice habits. A single unusual neighbor has less influence as k grows.",
+  "prediction": {
+    "question": "With votes [1, 0, 1, 1, 0], what share supports 70+?",
+    "options": [
+      "60%",
+      "40%",
+      "100%"
+    ],
+    "correct": 0,
+    "why": "Three of five neighbors voted 1. Every neighbor has one vote, even if another is closer."
+  },
+  "challenge": {
+    "prompt": "Set result to the fraction of neighbors voting 1. Each entry in votes is either 1 or 0.",
+    "starter": "result = sum(votes)",
+    "hint": "The sum counts positive votes. Divide by the number of votes."
+  }
+}

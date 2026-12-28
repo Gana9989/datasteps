@@ -1,0 +1,15 @@
+[
+  "linear-regression",
+  "logistic-regression",
+  "knn",
+  "decision-trees",
+  "k-means",
+  "train-test-split",
+  "feature-scaling",
+  "overfitting",
+  "confusion-matrix",
+  "accuracy",
+  "precision",
+  "recall",
+  "f1"
+]

@@ -1,0 +1,25 @@
+{
+  "id": "k-means",
+  "title": "K-means clustering",
+  "group": "Models",
+  "headline": "Find groups without labels",
+  "concept": "Each student joins the nearest center in standardized hours and attendance. Each round moves the centers to their group averages and assigns students again. Math marks are hidden from this model.",
+  "formula": "new center = mean of each feature in a group",
+  "experiment": "Start at round 0 and step forward. Watch the centers move until assignments settle. Change k to see how the total squared distance, or inertia, changes.",
+  "application": "A course designer might explore study routines before planning sessions. Cluster letters are simply names and can change with a different start.",
+  "prediction": {
+    "question": "A group studied 2, 4 and 9 hours. Where does its center move on the hours axis?",
+    "options": [
+      "4 hours",
+      "9 hours",
+      "5 hours"
+    ],
+    "correct": 2,
+    "why": "A center uses the arithmetic mean. The three times total 15 hours, which gives 5 hours per student."
+  },
+  "challenge": {
+    "prompt": "Find the hours coordinate of group A’s next center from the current list of hours. Assign it to result.",
+    "starter": "result = max(hours)",
+    "hint": "Add the study times and divide by the group size."
+  }
+}

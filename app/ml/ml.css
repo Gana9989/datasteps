@@ -1,0 +1,303 @@
+.lab-app.stats.ml-lab {
+  --accent: #623ab2;
+  --purple: #7044c7;
+  --lilac: #f0eaff;
+  --class-0: #1b68b6;
+  --class-1: #00836c;
+  --class-2: #ae5607;
+  --class-3: #ad388d;
+  --class-4: #7250c4;
+  --miss: #c13c32;
+}
+[data-theme='dark'] .lab-app.stats.ml-lab {
+  --accent: #c7aeff;
+  --purple: #693ebc;
+  --lilac: #352950;
+  --class-0: #79c0ff;
+  --class-1: #5dddb7;
+  --class-2: #ffc67d;
+  --class-3: #ff95c6;
+  --class-4: #c5abff;
+  --miss: #ff937d;
+}
+.ml-lab .primary:where(:hover) {
+  background: #5930a8;
+}
+.ml-lab .stat-stack {
+  max-width: 790px;
+  gap: 12px;
+}
+.ml-lab .stat-visual,
+.ml-lab .stat-data {
+  padding: clamp(12px, 1.15vw, 22px);
+}
+.ml-lab .stat-experiment {
+  padding-inline: clamp(12px, 1.6vw, 34px);
+}
+.ml-lab .stat-range {
+  grid-template-columns: minmax(105px, auto) minmax(0, 1fr) 54px;
+  margin-top: 5px;
+}
+.ml-lab .stat-range input {
+  accent-color: var(--accent);
+}
+.ml-lab .stat-insight {
+  font-size: 0.86rem;
+  margin-top: 10px;
+  padding: 9px;
+}
+.ml-map,
+.ml-place {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.ml-map {
+  font: 550 11px var(--mono);
+  fill: var(--second);
+}
+.ml-place {
+  cursor: crosshair;
+}
+.ml-letter {
+  fill: var(--ink);
+  font-weight: 800;
+}
+.ml-key,
+.ml-head,
+.ml-toggle,
+.ml-toggle button,
+.ml-rates,
+.ml-depth,
+.ml-eval {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.ml-key {
+  flex-wrap: wrap;
+  font-weight: 680;
+  font-size: 0.79rem;
+  gap: 3px 14px;
+  margin-top: 6px;
+}
+.ml-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ml-caption,
+.ml-eval p {
+  font-size: 0.8rem;
+  color: var(--second);
+  text-align: center;
+  line-height: 1.4;
+}
+.ml-caption {
+  margin-top: 10px;
+}
+.ml-toggle {
+  margin: 10px 0 6px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+.ml-toggle button,
+.ml-depth button {
+  font-size: 0.83rem;
+  font-weight: 680;
+  border-radius: 7px;
+  padding: 6px 3px;
+  flex: 1;
+  color: var(--second);
+}
+.ml-lab
+  :where(.ml-toggle, .ml-depth)
+  :where(button:is(:hover, [aria-pressed='true'])),
+.focus-rate {
+  background: var(--lilac);
+  color: var(--accent);
+}
+.ml-toggle :where(button:disabled) {
+  opacity: 0.52;
+  cursor: default;
+}
+.ml-depth {
+  font-size: 0.8rem;
+  margin-top: 10px;
+  gap: 1px;
+  font-weight: 700;
+}
+.ml-depth :where(button, div) {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  font-size: clamp(0.68rem, 1vw, 0.82rem);
+}
+.ml-depth span {
+  font-size: 0.93em;
+}
+.ml-eval {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.81rem;
+  margin-bottom: 8px;
+}
+.ml-eval table {
+  flex: 1 1 285px;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.ml-eval th {
+  font-weight: 650;
+  text-align: center;
+  color: var(--second);
+}
+.ml-eval td button {
+  border-radius: 8px;
+  display: block;
+  width: 100%;
+  padding: 6px 0;
+  font-weight: 650;
+}
+.ml-eval :where(b) {
+  font: 700 1rem var(--mono);
+  margin-left: 4px;
+}
+.ml-eval .hit {
+  background: color-mix(in srgb, var(--class-1) 12%, transparent);
+  color: var(--class-1);
+}
+.ml-eval .miss {
+  background: color-mix(in srgb, var(--miss) 12%, transparent);
+  color: var(--miss);
+}
+.ml-eval :where(td) :where(button[aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.ml-eval p {
+  width: 100%;
+}
+.ml-eval p button {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.ml-rates {
+  flex: 1 1 240px;
+  gap: 1px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ml-rates > div {
+  display: flex;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  gap: 4px;
+}
+.ml-rates small {
+  font: 600 0.75rem var(--mono);
+}
+.ml-rates strong {
+  font: 700 0.97rem var(--mono);
+}
+.ml-jump {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .ml-jump {
+    display: block;
+    width: fit-content;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
+@media (max-width: 520px) {
+  .ml-lab .stat-summary span {
+    font-size: 0.73rem;
+  }
+  .ml-lab .stat-summary strong {
+    font-size: 1rem;
+  }
+  .ml-lab .stat-title h1 {
+    font-size: 1.08rem;
+  }
+  .ml-map {
+    font-size: 14px;
+  }
+  .ml-lab .stat-range {
+    font-size: 0.79rem;
+    gap: 6px;
+    grid-template-columns: 100px minmax(0, 1fr) 49px;
+  }
+  .ml-key {
+    font-size: 0.73rem;
+    gap: 3px 9px;
+  }
+  .ml-depth :where(button) {
+    padding-inline: 0;
+    font-size: 0.69rem;
+  }
+  .ml-lab .stat-data h2 {
+    font-size: 0.91rem;
+  }
+  .ml-rates > div {
+    padding: 4px;
+  }
+}
+.ml-rows {
+  margin-top: 12px;
+  color: var(--second);
+  font-size: 0.82rem;
+}
+.ml-rows summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--accent);
+  width: fit-content;
+  padding: 5px;
+}
+.ml-rows summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.ml-rows > div {
+  max-height: 255px;
+  overflow: auto;
+  margin-top: 6px;
+}
+.ml-rows table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ml-rows :where(th, td) {
+  padding: 6px 7px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.ml-rows :where(tr > :first-child) {
+  text-align: left;
+}
+.ml-rows thead {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+.ml-rows .miss {
+  color: var(--miss);
+  font-weight: 670;
+}
+.ml-rows .near {
+  background: var(--lilac);
+  color: var(--accent);
+}

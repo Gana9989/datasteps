@@ -1,0 +1,25 @@
+{
+  "id": "logistic-regression",
+  "title": "Logistic regression",
+  "group": "Models",
+  "headline": "From a score to a probability",
+  "concept": "The model combines hours and attendance into a score z. The sigmoid curve turns it into a probability of scoring at least 70. At or above the cutoff, we predict 70+.",
+  "formula": "p = 1 / (1 + exp(−z))",
+  "experiment": "Raise the cutoff past the student’s probability. The shaded regions change even though the probability stays fixed.",
+  "application": "A tutor can adjust a cutoff to change how often a model predicts 70+. A probability is an estimate, so check it against new students.",
+  "prediction": {
+    "question": "A student has probability 0.62. What happens if the cutoff rises from 0.50 to 0.70?",
+    "options": [
+      "The probability becomes 0.70",
+      "The prediction stays 70+",
+      "The prediction flips to below 70"
+    ],
+    "correct": 2,
+    "why": "0.62 clears the first cutoff and falls short of the second. Only the decision rule changed."
+  },
+  "challenge": {
+    "prompt": "Convert the model score z to a probability. Assign the unrounded value to result.",
+    "starter": "import math\nresult = 1 / (1 + math.exp(z))",
+    "hint": "Check the sign of the exponent. A positive score should give a probability above one half."
+  }
+}

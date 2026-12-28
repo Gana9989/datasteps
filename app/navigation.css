@@ -18,7 +18,7 @@
 .sql-entry:focus-visible {
   outline: 3px solid var(--accent);
 }
-@media (min-width: 1001px) and (max-width: 1749px) {
+@media (min-width: 1001px) and (max-width: 1889px) {
   .top:has(.sql-entry) .search {
     width: 36px;
     padding: 0;
@@ -88,7 +88,7 @@
     font-size: 0.7rem;
   }
 }
-@media (min-width: 886px) and (max-width: 1240px) {
+@media (min-width: 886px) and (max-width: 1320px) {
   .top:has(.sql-entry) nav svg,
   .top:has(.sql-entry) nav .sql-long {
     display: none;
@@ -115,7 +115,7 @@
     padding-inline: 1px;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 885px) {
   .top:has(.projects-link) nav svg,
   .top:has(.projects-link) nav .sql-long {
     display: none;
@@ -126,7 +126,7 @@
     gap: 0;
   }
 }
-@media (max-width: 500px) {
+@media (max-width: 550px) {
   .app:not(.lab-app) .top:has(.projects-link) nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -137,9 +137,6 @@
   .app:not(.lab-app) .top:has(.projects-link) nav .sql-entry {
     font-size: 0.79rem;
     min-height: 33px;
-  }
-  .app:not(.lab-app) .top:has(.projects-link) nav button:nth-last-child(2) {
-    grid-column: span 2;
   }
 }
 @media (min-width: 886px) and (max-width: 1000px) {
@@ -154,5 +151,12 @@
   .lab-app .top:has(.projects-link) nav .sql-entry {
     font-size: 0.7rem;
     padding-inline: 2px;
+  }
+}
+@media (max-width: 520px) {
+  .lab-app .top:has(.ml-link) nav button,
+  .lab-app .top:has(.ml-link) nav .sql-entry {
+    font-size: clamp(0.65rem, 2.99vw, 0.84rem);
+    padding-inline: 1px;
   }
 }

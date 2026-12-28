@@ -1,0 +1,25 @@
+{
+  "id": "precision",
+  "title": "Precision",
+  "group": "Evaluation",
+  "headline": "Can we trust a positive prediction?",
+  "concept": "Start in the predicted 70+ column. Precision measures how many students there actually scored 70+. False positives reduce precision.",
+  "formula": "precision = TP / (TP + FP)",
+  "experiment": "Raise the cutoff. Count how many positive predictions remain and check how many are right. Precision can change in either direction.",
+  "application": "If a positive prediction lets a student skip practice, high precision helps limit mistaken exemptions.",
+  "prediction": {
+    "question": "Of ten positive predictions, two are wrong. What is precision?",
+    "options": [
+      "20%",
+      "100%",
+      "80%"
+    ],
+    "correct": 2,
+    "why": "Eight of the ten predicted positives are true positives. Students outside this column do not enter the calculation."
+  },
+  "challenge": {
+    "prompt": "Calculate precision as a fraction in result. Return 0 when there are no positive predictions.",
+    "starter": "result = tp / max(1, tp + fn)",
+    "hint": "Sum the predicted positive column for the denominator. Use max(1, denominator) to handle an empty column."
+  }
+}

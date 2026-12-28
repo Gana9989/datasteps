@@ -1,0 +1,25 @@
+{
+  "id": "confusion-matrix",
+  "title": "Confusion matrix",
+  "group": "Evaluation",
+  "headline": "Which mistakes did we make?",
+  "concept": "Rows show actual marks and columns show predictions. Positive means 70+. The diagonal counts correct predictions. Each other cell counts one kind of mistake.",
+  "formula": "FP = actual 0, predicted 1",
+  "experiment": "Select a cell to see its students on the map. Raise the cutoff and watch predictions shift toward the below-70 column.",
+  "application": "A false positive might leave a student without help. A false negative might suggest practice they already mastered. The two mistakes can have different costs.",
+  "prediction": {
+    "question": "A student scored 66 and the model predicted 70+. Which cell counts this?",
+    "options": [
+      "False positive",
+      "False negative",
+      "True positive"
+    ],
+    "correct": 0,
+    "why": "The prediction is positive, but the actual mark is below 70. That makes the prediction a false positive."
+  },
+  "challenge": {
+    "prompt": "Count false positives in result. The lists actual and predicted use 1 for 70+ and 0 for below 70.",
+    "starter": "result = sum(predicted)",
+    "hint": "Use zip(actual, predicted) to compare each pair. Count a 0 followed by a 1 in that pair."
+  }
+}

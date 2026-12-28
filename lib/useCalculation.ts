@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Analysis } from './math'
-import type { Topic, Dataset } from './types'
-
-export function useAnalysis(topic: Topic, data: Dataset) {
-  const [last, setLast] = useState<{ input: Dataset; value: Analysis }>()
+export function useCalculation<Input, Output>(
+  topic: string,
+  data: Input,
+  create: (retry: number) => Worker,
+  delay = 0,
+) {
+  const [last, setLast] = useState<{ input: Input; value: Output }>()
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const worker = useRef<Worker | null>(null)
@@ -26,12 +28,9 @@ export function useAnalysis(topic: Topic, data: Dataset) {
       setError('The calculation stopped. Check your connection and try again.')
     }
     const timer = setTimeout(fail, 12000)
+    let dispatch: ReturnType<typeof setTimeout> | undefined
     try {
-      const w =
-        worker.current ??
-        new Worker(new URL('./compute.worker.ts', import.meta.url), {
-          name: 'statistics-' + retry,
-        })
+      const w = worker.current ?? create(retry)
       worker.current = w
       w.onerror = fail
       w.onmessage = ({ data: result }) => {
@@ -40,15 +39,19 @@ export function useAnalysis(topic: Topic, data: Dataset) {
         if (result.error) setError(result.error)
         else setLast({ input: data, value: result.value })
       }
-      w.postMessage({ topic, data, serial })
+      // Coalesce slider events when recalculating thousands of nearest-neighbor votes.
+      const submit = () => w.postMessage({ topic, data, serial })
+      if (delay) dispatch = setTimeout(submit, delay)
+      else submit()
     } catch {
       fail()
     }
     return () => {
       alive = false
+      clearTimeout(dispatch)
       clearTimeout(timer)
     }
-  }, [topic, data, retry])
+  }, [topic, data, retry, create, delay])
   return {
     error,
     restart: () => setRetry((n) => n + 1),

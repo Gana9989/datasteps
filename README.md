@@ -2,7 +2,7 @@
 
 [Open the course](https://datasteps-learn.vercel.app/) · [Practice without saving](https://datasteps-learn.vercel.app/?practice=1) · Designed by [ganasai](https://www.linkedin.com/in/jogi-gana-sai-surya-b6bb36315/)
 
-The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. The Statistics Lab adds 12 interactive experiments with prediction questions and Python exercises. All 55 lessons include a coding challenge and work in guest mode. Five guided projects add 15 Python tasks. The Data Explorer opens local CSV files in the browser.
+The original course has 29 lessons and 88 animated examples across Python, NumPy, pandas, Matplotlib and Seaborn. The Visual SQL Lab adds 14 lessons and 42 guided queries. The Statistics Lab adds 12 interactive experiments with prediction questions and Python exercises. The Machine Learning Lab adds 13 lessons that train models on synthetic student data. All 68 lessons include a coding challenge and work in guest mode. Five guided projects add 15 Python tasks. The Data Explorer opens local CSV files in the browser.
 
 See the [architecture and phased plan](docs/architecture.md) and [changelog](CHANGELOG.md). The production link follows `main`. To try a feature branch, open its Vercel preview or run it locally.
 
@@ -76,6 +76,17 @@ Open `/explorer/` or choose **Explore data** from a project. Use a sample, press
 
 Try [classroom.csv](tests/fixtures/classroom.csv). The mark column has two missing cells and a mean of 77.75. Filtering to marks of 80 or higher leaves Ava and Mia with a mean of 86.
 
+## Interactive Machine Learning Lab
+
+Choose **ML Lab** or open `/ml/?practice=1#logistic-regression` for an unsaved session. All models use the 48 synthetic students in the student performance project. The positive class means a math mark of at least 70.
+
+- **Models** · Move the student on a plot or adjust hours and attendance with the keyboard. Tilt the regression line, move the logistic cutoff, change the number of neighbors, follow a decision tree or advance one clustering round at a time.
+- **Training** · Change the test share and reshuffle. Switch between raw and standardized distances. In Overfitting, reset and compare depths 3 and 4. The extra split fixes two training errors and introduces one test error on this split.
+- **Evaluation** · Select a confusion matrix cell to identify the matching students. For the default cutoff, four true positives, five true negatives, two false positives and one false negative give 75% accuracy. Compare precision, recall and F1 as you move the cutoff.
+- **Inspect student records** shows the numbers behind overlapping dots. In the classification plots the background represents the model’s decisions. Point colors represent observed labels. Test rows are square and mistakes on the test set have a ring.
+
+Answer the prediction and pass the Python exercise for credit. The Python checker uses the current inputs and a separate example. Settings and drafts stay in the tab until reloading or leaving the route. Lesson progress is separate from other courses. See the [model conventions](docs/architecture.md#machine-learning-lab) for how the lab fits and evaluates each model.
+
 ## Database and AI configuration
 
 SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
@@ -105,9 +116,9 @@ npm test
 npm run build
 ```
 
-Assets are required before a standalone test run. The lint command checks the files added in Phases 1–3 and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab and `node --test tests/projects.test.mjs` for projects and CSV handling.
+Assets are required before a standalone test run. The lint command checks the files added in Phases 1–4 and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab and `node --test tests/projects.test.mjs` for projects and CSV handling. Run `node --test tests/ml.test.mjs` for the ML models, charts, progress and Python checks.
 
-Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/`, `/projects/`, `/explorer/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
+Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/`, `/projects/`, `/explorer/`, `/ml/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
 
 The export also works on a static HTTP host at the root of an origin. Serve directory indexes, JavaScript modules and WASM with the correct MIME types. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
 
@@ -129,6 +140,9 @@ content/statistics/     Ordered catalog and 12 lesson JSON files
 components/statistics/  Experiments, questions, controls and Python exercises
 components/charts/      Responsive column plots, histograms, box plots and scatter plots
 lib/statistics/         Dataset helpers, calculations, worker and exercise inputs
+content/ml/             Ordered catalog and 13 ML lesson JSON files
+components/ml/          Model controls, decision maps, test matrix and record table
+lib/ml/                 Training routines, metrics, worker and exercise generation
 content/projects/       Five briefs, objectives, guided tasks and synthetic datasets
 components/projects/    Project guide, data table, filters and profile inspector
 lib/projects/           CSV reader, profiling, worker protocol and exercise inputs
@@ -173,3 +187,7 @@ Existing visual types need no new page code. A new visual model may require a re
 1. Register a stable ID in [the project catalog](content/projects/course.json). Copy [the retail brief](content/projects/retail-sales.json) and [its table](content/projects/data/retail-sales.json). Keep columns unique, row widths consistent and any training and test groups separate. Use synthetic data or document the source and reuse rights.
 2. Write a problem, data dictionary, objectives, default chart and final interpretation. Give each task a failing starter, a hint and two numerical targets. Compute the second target using the row selection in [exercise](lib/projects/types.ts). Choose data that makes the two targets distinct.
 3. Add independent working code to [project-answers.json](tests/project-answers.json). Update the catalog and dataset expectations in [the test suite](tests/projects.test.mjs). Verify correct, incorrect and constant answers, then test the view on both wide and narrow screens.
+
+## Edit an ML lesson
+
+Keep the ID in [the catalog](content/ml/course.json) stable. Each [lesson](content/ml/lessons/precision.json) contains a short explanation, an experiment, an application, a three-choice prediction with a zero-based answer and a Python task. Reuse [the model worker](lib/ml/compute.ts) for existing calculations. New calculations need typed inputs, a live result, alternate checks with distinct targets, [a reference answer](tests/ml-answers.json) and [fixture tests](tests/ml.test.mjs). Test both ends of each control and check that students can use the keyboard and read the same values in the table.

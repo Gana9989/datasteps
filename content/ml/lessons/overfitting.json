@@ -1,0 +1,25 @@
+{
+  "id": "overfitting",
+  "title": "Overfitting",
+  "group": "Training",
+  "headline": "When extra splits hurt",
+  "concept": "A deeper tree can memorize exceptions in a small class. Watch for training accuracy rising while test accuracy falls. The gap is a clue that the tree might be overfitting.",
+  "formula": "gap = training accuracy − test accuracy",
+  "experiment": "Reset, then compare depths 3 and 4. Find the extra wrong test prediction. Reshuffle to see how much the pattern depends on these students.",
+  "application": "When choosing depth, compare several validation splits. Repeatedly optimizing for a single test set can make its score too optimistic.",
+  "prediction": {
+    "question": "Which change suggests overfitting as depth grows?",
+    "options": [
+      "Both scores rise",
+      "Both scores stay flat",
+      "Training improves and testing worsens"
+    ],
+    "correct": 2,
+    "why": "The additional rules fit training examples more closely but generalize less well to unseen records."
+  },
+  "challenge": {
+    "prompt": "Set result to the signed accuracy gap as a fraction. Both inputs are already fractions.",
+    "starter": "result = test_accuracy - train_accuracy",
+    "hint": "Subtract test accuracy from training accuracy. The gap can be negative."
+  }
+}

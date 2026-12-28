@@ -1,4 +1,5 @@
 'use client'
+import MLLink from './MLLink'
 import ProjectsLink from './ProjectsLink'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
@@ -360,6 +361,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               <ChartNoAxesColumn />
               {practice ? 'Practice' : 'Progress'}
             </button>
+            <MLLink practice={practice} />
           </nav>
           <div className="tools flex items-center ml-auto">
             <button

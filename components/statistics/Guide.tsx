@@ -10,9 +10,16 @@ import {
   Trophy,
   Undo2,
 } from 'lucide-react'
-import { labels, type Exercise, type Lesson } from '@/lib/statistics/types'
+import {
+  labels,
+  type Exercise,
+  type StatisticsSpec,
+  type Lesson as StatisticsLesson,
+} from '@/lib/statistics/types'
 import type { Progress } from '@/lib/progress'
 
+import type { Lesson as MLLesson, MLSpec } from '@/lib/ml/types'
+type Lesson = StatisticsLesson | MLLesson
 const NumericExercise = dynamic(() => import('../NumericExercise'), {
   ssr: false,
   loading: () => <p role="status">Opening the editor…</p>,
@@ -88,7 +95,8 @@ type Props = {
   save: (p: Progress) => void
   next: () => void
   last: boolean
-  cases?: Exercise[]
+  pending: boolean
+  spec?: StatisticsSpec | MLSpec
   dark: boolean
   code: string
   edit: (s: string) => void
@@ -99,11 +107,13 @@ export default function Guide({
   save,
   next,
   last,
-  cases,
+  pending,
+  spec,
   dark,
   code,
   edit,
 }: Props) {
+  const cases = spec?.cases
   const [hint, setHint] = useState(false)
   function go(step: number) {
     save({ ...p, step })
@@ -167,7 +177,15 @@ export default function Guide({
         ) : (
           <>
             <p>{l.challenge.prompt}</p>
-            {cases?.length ? <pre>{inputs(l.id, cases[0])}</pre> : null}
+            {spec && cases?.length ? (
+              <pre>
+                {spec.module === 'ml'
+                  ? Object.entries(spec.cases[0].inputs)
+                      .map(([k, v]) => k + ' = ' + JSON.stringify(v))
+                      .join('\n')
+                  : inputs(l.id, spec.cases[0])}
+              </pre>
+            ) : null}
             <button
               type="button"
               className="stat-hint"
@@ -213,10 +231,11 @@ export default function Guide({
         </section>
       )}
       {p.step === 2 &&
-        (cases?.length ? (
+        (spec && cases?.length ? (
           <NumericExercise
             starter={l.challenge.starter}
-            spec={{ module: 'statistics', cases }}
+            pending={pending}
+            spec={spec}
             dark={dark}
             code={code}
             edit={edit}

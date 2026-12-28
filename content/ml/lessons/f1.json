@@ -1,0 +1,25 @@
+{
+  "id": "f1",
+  "title": "F1 score",
+  "group": "Evaluation",
+  "headline": "Balance precision and recall",
+  "concept": "F1 is the harmonic mean of precision and recall. A low value of either pulls it down. Correct negative predictions have no direct role in this score.",
+  "formula": "F1 = 2TP / (2TP + FP + FN)",
+  "experiment": "Compare several cutoffs. Look for one that balances the two rates, then compare that choice with the highest accuracy you found.",
+  "application": "When screening for a study group, you may care about both missed invitations and incorrect invitations. F1 summarizes the trade-off when both rates matter.",
+  "prediction": {
+    "question": "Precision is 100% and recall is 50%. What is F1?",
+    "options": [
+      "75%",
+      "About 67%",
+      "100%"
+    ],
+    "correct": 1,
+    "why": "With one true positive, no false positives and one false negative, F1 is 2 divided by 3."
+  },
+  "challenge": {
+    "prompt": "Compute F1 as a fraction using the cell counts. Assign 0 to result if the denominator is zero.",
+    "starter": "result = tp / max(1, tp + fp + fn)",
+    "hint": "Double the true positives in both numerator and denominator. Guard against division by zero."
+  }
+}

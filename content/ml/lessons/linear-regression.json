@@ -1,0 +1,25 @@
+{
+  "id": "linear-regression",
+  "title": "Linear regression",
+  "group": "Models",
+  "headline": "A line through the class",
+  "concept": "Each dot pairs study hours with a math mark. The fitted line makes the sum of squared vertical gaps on the training rows as small as possible.",
+  "formula": "mark = slope × hours + intercept",
+  "experiment": "Move study hours to read a prediction. Tilt the line, then compare its average absolute error in marks with the fitted line at zero tilt.",
+  "application": "A tutor might estimate the typical mark for five hours of study. The spread around the line shows why an individual can score quite differently.",
+  "prediction": {
+    "question": "If the slope is 3, how does the prediction change from 4 to 6 hours?",
+    "options": [
+      "It rises by 3 marks",
+      "It rises by 6 marks",
+      "It doubles"
+    ],
+    "correct": 1,
+    "why": "Two more hours add two lots of the slope. The intercept stays the same."
+  },
+  "challenge": {
+    "prompt": "Set result to the predicted math mark. Use all three variables and keep full precision.",
+    "starter": "result = slope + hours + intercept",
+    "hint": "Multiply hours by the slope before adding the intercept."
+  }
+}

@@ -1,4 +1,4 @@
-"""Local, two-case numeric exercises for statistics and guided projects."""
+"""Local, two-case numeric exercises for statistics, guided projects and ML."""
 import contextlib
 import io
 import json
@@ -29,6 +29,8 @@ def run_statistics(source, spec):
                 import numpy as np
                 frame = pd.DataFrame(values["rows"], columns=values["columns"])
                 scope = {"__name__": "__main__", "df": frame, "pd": pd, "np": np}
+            elif config["module"] == "ml":
+                scope = {"__name__": "__main__", **values["inputs"]}
             else:
                 scope = {"__name__": "__main__", **values}
             output = _FeedbackLog()
@@ -41,7 +43,12 @@ def run_statistics(source, spec):
                 first = (output.getvalue().strip() + f"\nresult = {float(result):.9g}").strip()
             if not math.isclose(float(result), expected, rel_tol=1e-7, abs_tol=1e-9):
                 if i:
-                    message = ("This result matches the preview data. Use df to calculate the answer again on a different set of rows." if project else "Your result matches this class. Try using the supplied variables so it works for a different class too.")
+                    if project:
+                        message = "This result matches the preview data. Use df to calculate the answer again on a different set of rows."
+                    elif config["module"] == "ml":
+                        message = "Your result matches these inputs. Use the supplied variables so it works for new inputs too."
+                    else:
+                        message = "Your result matches this class. Try using the supplied variables so it works for a different class too."
                 else:
                     message = first + f"\nExpected {expected:.9g}. Check your calculation before rounding."
                 return json.dumps(dict(passed=False, log=message))

@@ -1,0 +1,25 @@
+{
+  "id": "recall",
+  "title": "Recall",
+  "group": "Evaluation",
+  "headline": "How many positives did we find?",
+  "concept": "Start in the actual 70+ row. Recall measures how many of these students the model identified. Every missed positive adds a false negative.",
+  "formula": "recall = TP / (TP + FN)",
+  "experiment": "Lower the cutoff. Watch the false negative count shrink or stay the same. Check what happens to false positives.",
+  "application": "When inviting eligible students to an advanced class, high recall means fewer eligible students get overlooked.",
+  "prediction": {
+    "question": "Nine students scored 70+. The model identified six of them. What is recall?",
+    "options": [
+      "About 67%",
+      "About 33%",
+      "100%"
+    ],
+    "correct": 0,
+    "why": "The actual positive row contains nine students. Six divided by nine is two thirds."
+  },
+  "challenge": {
+    "prompt": "Calculate recall as a fraction in result. Return 0 when there are no actual positives.",
+    "starter": "result = tp / max(1, tp + fp)",
+    "hint": "Use the total of the actual positive row in the denominator. Guard against division by zero."
+  }
+}

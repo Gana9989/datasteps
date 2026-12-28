@@ -1,0 +1,25 @@
+{
+  "id": "accuracy",
+  "title": "Accuracy",
+  "group": "Evaluation",
+  "headline": "How often are we right?",
+  "concept": "Accuracy counts all correct predictions, including marks below 70. These are the two diagonal cells of the test matrix.",
+  "formula": "accuracy = (TP + TN) / total",
+  "experiment": "Move the cutoff to predict mostly one class. Compare accuracy with the fraction of test students in that class.",
+  "application": "If almost everyone passed, predicting a pass for everyone would look accurate. Check the two kinds of mistakes before trusting that number.",
+  "prediction": {
+    "question": "A model gets 8 positive and 4 negative cases right out of 15. What is its accuracy?",
+    "options": [
+      "53%",
+      "80%",
+      "27%"
+    ],
+    "correct": 1,
+    "why": "Both kinds of correct predictions count. That gives 12 correct out of 15."
+  },
+  "challenge": {
+    "prompt": "Use the four cell counts to calculate accuracy as a fraction in result.",
+    "starter": "result = tp / (tp + tn + fp + fn)",
+    "hint": "Count both true positives and true negatives in the numerator."
+  }
+}

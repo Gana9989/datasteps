@@ -1,5 +1,13 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 4 · Interactive Machine Learning Lab
+
+- Added 13 JSON lessons at `/ml/` with a model experiment, a prediction question and a checked Python task in each. The lab reuses the 48 synthetic student records from the guided projects.
+- Added live regression lines, classification regions, nearest-neighbor votes, tree paths, clustering rounds, training and test comparisons, and a selectable confusion matrix. The record table shows overlapping students and their model outputs.
+- Added independent local progress, deep links, practice mode and keyboard controls. Statistics and ML share the lesson shell and worker lifecycle. The editor stays open while calculations update. Search handles Enter without reactivating the search button.
+- Verified all 111 Node tests including 21 ML tests, the 28-lesson Python preparation suite and 19 additional challenge checks. The Node tests cover broadcasting separately. The ML suite checks correct, incorrect and constant answers, reference predictions, reduced motion and progress isolation.
+- The colored decision regions are sampled approximations. Scores use individual records at their exact coordinates. See the [usage guide](README.md#interactive-machine-learning-lab) and [model conventions](docs/architecture.md#machine-learning-lab).
+
 ## DataSteps 2.0 · Phase 3 · Data Explorer and guided projects
 
 - Added five guided projects at `/projects/` with 340 synthetic records, 15 checked pandas and NumPy tasks, downloadable samples and final insights. The topics cover sales, student performance, churn, home prices and exploratory trip analysis.

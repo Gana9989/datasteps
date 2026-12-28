@@ -1,0 +1,15 @@
+{
+  "linear-regression": "result = slope * hours + intercept",
+  "logistic-regression": "import math\nresult = 1 / (1 + math.exp(-z))",
+  "knn": "result = sum(votes) / len(votes)",
+  "decision-trees": "p = positive / total\nresult = 2 * p * (1 - p)",
+  "k-means": "result = sum(hours) / len(hours)",
+  "train-test-split": "result = total - test_count",
+  "feature-scaling": "result = (hours - center) / sd",
+  "overfitting": "result = train_accuracy - test_accuracy",
+  "confusion-matrix": "result = sum(a == 0 and p == 1 for a, p in zip(actual, predicted))",
+  "accuracy": "result = (tp + tn) / (tp + tn + fp + fn)",
+  "precision": "result = tp / max(1, tp + fp)",
+  "recall": "result = tp / max(1, tp + fn)",
+  "f1": "result = 2 * tp / max(1, 2 * tp + fp + fn)"
+}

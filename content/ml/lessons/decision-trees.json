@@ -1,0 +1,25 @@
+{
+  "id": "decision-trees",
+  "title": "Decision trees",
+  "group": "Models",
+  "headline": "Follow a sequence of questions",
+  "concept": "Each split asks about hours or attendance. The tree chooses a cut that reduces the weighted mix of labels most. Pure groups have Gini impurity zero.",
+  "formula": "Gini = 2 × p × (1 − p)",
+  "experiment": "Increase maximum depth, then move the student across an edge. Trace the questions down to the final group, or leaf. A tied leaf predicts 70+.",
+  "application": "A short tree lets you show exactly why two similar records received different predictions. Check how many training students support each leaf.",
+  "prediction": {
+    "question": "Which leaf has the lowest Gini impurity?",
+    "options": [
+      "5 of 10 scored 70+",
+      "All 10 scored 70+",
+      "8 of 10 scored 70+"
+    ],
+    "correct": 1,
+    "why": "A group with one label has p equal to 0 or 1. Either value makes the impurity zero."
+  },
+  "challenge": {
+    "prompt": "Compute Gini impurity before the first split. positive is the count scoring 70+ among total training rows. Store it in result.",
+    "starter": "p = positive / total\nresult = p * (1 - p)",
+    "hint": "The two possible mixed pairs are positive then negative, or negative then positive. Count both."
+  }
+}

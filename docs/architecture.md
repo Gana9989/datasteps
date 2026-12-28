@@ -44,6 +44,25 @@ The retail, student and trip projects practice aggregation, conditional selectio
 
 The progress helper stores the brief at step zero, passed task numbers in `visited` and the insight page after the last task. The `project:` namespace keeps course, SQL, statistics and daily review records separate. The data source, uploaded contents, filters and code drafts are never written to progress storage. No account service, migration or secrets are required.
 
+## Machine Learning Lab
+
+The static `/ml/` route reads 13 JSON lessons in catalog order at build time. Statistics and ML share the responsive lesson shell, search, panel divider, prediction feedback and editor. Model fitting runs in a dedicated worker. The worker imports the bundled 48-row synthetic student dataset directly. It never reads the user’s CSV. A 12-second timeout and request numbers handle stopped workers and stale results. Nearest-neighbor slider changes wait 45 ms to avoid a backlog of full maps. Python and Monaco load on the Code step.
+
+### Training and prediction
+
+- **Splits** use a seeded Fisher–Yates shuffle. The holdout size is the nearest whole number of rows to the selected percentage. The same seed produces the same ordering across the supervised models. Reset starts at seed 2, except Overfitting starts at 5. We estimate feature means and population standard deviations from training rows alone and use a scale of one for a constant feature. See [avoiding data leakage](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage).
+- **Linear regression** predicts math from hours by ordinary least squares. The slope offset pivots the line about the training means. Reported errors are mean absolute errors. Predictions are unconstrained and extrapolation can produce marks outside the observed range.
+- **Logistic regression** predicts math ≥ 70 using standardized hours and attendance. The TypeScript implementation runs 500 full-batch gradient updates from zero with learning rate 0.4 and L2 gradient coefficient 0.02 on slopes only. At or above the cutoff the prediction is positive. Evaluation lessons use this model.
+- **K-nearest neighbors** uses Euclidean distance with optional standardization, uniform votes and an odd k. Name order breaks exact distance ties. **Decision trees** greedily minimize weighted binary Gini impurity at midpoints between successive distinct values. They stop at the depth limit, a pure leaf or no improvement. A tied leaf predicts positive.
+- **K-means** uses all students, both standardized input features and no marks. A seeded row and successive farthest points initialize the centers. Each round averages the assigned rows and reassigns them. Empty groups retain their centers. Training stops when assignments stabilize or the round limit is reached. Inertia is the sum of squared standardized distances to the assigned centers.
+- **Evaluation** counts test examples with actual class on rows and predicted class on columns. Accuracy counts the diagonal over all cases. Precision divides true positives by predicted positives. Recall divides them by actual positives. F1 divides twice the true positives by that same quantity plus both types of errors. Undefined ratios display zero. See the [matrix convention](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) and [F1 definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html). These are small teaching examples. Tuning against a displayed test split is exploratory and requires fresh data before estimating real performance.
+
+### Rendering, exercises and progress
+
+The worker samples decision regions on a 96 × 64 grid of cell centers over 0–12 hours and 60–100% attendance. SVG fills approximate the boundaries. Student and query predictions use their exact input coordinates, including on a boundary. The record table exposes the underlying values when points overlap. Framer Motion moves the line, query point and cluster centers with a zero-duration option for reduced motion.
+
+The numeric checker runs the supplied Python twice in fresh scopes, once on the live inputs and once on a different fixture. Only the input variables are added to the learner’s namespace. The second fixture changes if its target would coincide with the live result. Passing both the prediction and code steps saves completion under `datasteps:v1:ml:<id>`. The last topic uses `datasteps:ml:current`. The practice flag isolates learning progress. No backend, credentials, external model or new package is required.
+
 ## Incremental plan
 
 | Phase | Scope | Verification before release |

@@ -1,3 +1,4 @@
+import type { MLSpec } from '@/lib/ml/types'
 import { useEffect, useState } from 'react'
 import CodeEditor from './CodeEditor'
 import { usePython } from '@/lib/usePython'
@@ -6,14 +7,16 @@ import type { StatisticsSpec } from '@/lib/statistics/types'
 import type { ProjectSpec } from '@/lib/projects/types'
 
 type Props = {
+  pending?: boolean
   starter: string
-  spec: StatisticsSpec | ProjectSpec
+  spec: StatisticsSpec | ProjectSpec | MLSpec
   dark: boolean
   code: string
   edit: (s: string) => void
   pass: () => void
 }
 export default function NumericExercise({
+  pending = false,
   starter,
   spec,
   dark,
@@ -29,9 +32,10 @@ export default function NumericExercise({
     response: PythonOutput
   }>()
   useEffect(() => {
-    if (cases) cancel()
-  }, [cases, cancel])
-  const output = attempt?.cases === cases ? attempt.response : undefined
+    if (cases || pending) cancel()
+  }, [cases, pending, cancel])
+  const output =
+    !pending && attempt?.cases === cases ? attempt.response : undefined
   function update(s: string) {
     if (s === code) return
     cancel()
@@ -39,6 +43,7 @@ export default function NumericExercise({
     edit(s)
   }
   function run() {
+    if (pending) return
     if (code.length > 12000) {
       setAttempt({
         cases,

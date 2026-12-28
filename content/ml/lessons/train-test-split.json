@@ -1,0 +1,25 @@
+{
+  "id": "train-test-split",
+  "title": "Train/test split",
+  "group": "Training",
+  "headline": "Reserve a class for testing",
+  "concept": "Circles teach the model. Squares are held back to measure how well it predicts unseen marks. A ring flags a wrong prediction on a test row.",
+  "formula": "training rows = total rows − test rows",
+  "experiment": "Reshuffle at the same test share. The counts stay fixed while the students change. Compare the two accuracy values.",
+  "application": "A small test set can give unstable scores. Use validation data to choose settings and save a fresh test set for the final estimate.",
+  "prediction": {
+    "question": "Which rows should determine the model’s coefficients?",
+    "options": [
+      "Training rows only",
+      "Test rows only",
+      "Every row"
+    ],
+    "correct": 0,
+    "why": "Using test labels while fitting would give the model a preview of the answers."
+  },
+  "challenge": {
+    "prompt": "Given total rows and the rounded test_count, save the number of training rows in result.",
+    "starter": "result = test_count",
+    "hint": "Every row belongs to exactly one split."
+  }
+}

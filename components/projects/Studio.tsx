@@ -1,4 +1,5 @@
 'use client'
+import MLLink from '../MLLink'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -206,6 +207,7 @@ export default function Studio({
               <span className="sql-long">Data </span>Explorer
             </span>
           </button>
+          <MLLink practice={practice} />
         </nav>
         <div className="tools flex items-center ml-auto">
           <button
@@ -371,8 +373,14 @@ export default function Studio({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && matches[0])
+                if (
+                  e.key === 'Enter' &&
+                  !e.nativeEvent.isComposing &&
+                  matches[0]
+                ) {
+                  e.preventDefault()
                   select(projects.indexOf(matches[0]))
+                }
               }}
             />
           </label>
