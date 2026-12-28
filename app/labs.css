@@ -130,9 +130,13 @@
 .lab-topics :where(button.active) strong {
   font-weight: 770;
 }
-.lab-topics :where(button) span {
-  display: grid;
-  place-items: center;
+.lab-topics :where(button) > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+  padding: 0;
   flex: none;
   width: 21px;
   height: 21px;
