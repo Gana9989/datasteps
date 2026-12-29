@@ -1,4 +1,5 @@
 'use client'
+import Tutor, { ReportIssue } from './tutor/Tutor'
 import MLLink from './MLLink'
 import ProjectsLink from './ProjectsLink'
 import {
@@ -37,7 +38,9 @@ type Entry = {
   group: string
   title: string
   headline: string
-  challenge: { starter: string }
+  experiment: string
+  formula: string
+  challenge: { starter: string; prompt: string; hint: string }
 }
 export type WorkspaceProps<L, D> = {
   lesson: L
@@ -85,6 +88,8 @@ export default function LessonLab<L extends Entry, D>({
   const search = useRef<HTMLDialogElement>(null)
   const outline = useRef<HTMLDivElement>(null)
   const lesson = lessons[index]
+  const [issue, report] = useState('')
+  const stage = progress[lesson.id]?.step ?? 0
   const matches = lessons.filter((l) =>
     (l.group + ' ' + l.title + ' ' + l.headline)
       .toLowerCase()
@@ -237,6 +242,28 @@ export default function LessonLab<L extends Entry, D>({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <Tutor
+            context={{
+              mode,
+              id: lesson.id,
+              title: lesson.title,
+              step: ['Explore', 'Predict', 'Code'][stage],
+              goal: stage === 2 ? lesson.challenge.prompt : lesson.headline,
+              clue: lesson.experiment,
+              tip: stage === 2 ? lesson.challenge.hint : lesson.formula,
+              code:
+                stage === 2
+                  ? (drafts[lesson.id] ?? lesson.challenge.starter)
+                  : undefined,
+              issue: stage === 2 ? issue : undefined,
+              topics: lessons.map((l) => ({
+                id: l.id,
+                title: l.title,
+                progress: progress[l.id],
+              })),
+              jump: (id) => select(lessons.find((l) => l.id === id) ?? lesson),
+            }}
+          />
           <Credit />
         </div>
       </header>
@@ -303,19 +330,21 @@ export default function LessonLab<L extends Entry, D>({
             />
           </div>
         </aside>
-        <Workspace
-          key={lesson.id}
-          lesson={lesson}
-          data={datasets[lesson.id]}
-          change={(d) => setDatasets((old) => ({ ...old, [lesson.id]: d }))}
-          progress={progress[lesson.id] ?? emptyProgress}
-          save={save}
-          last={index === lessons.length - 1}
-          next={() => select(lessons[(index + 1) % lessons.length])}
-          code={drafts[lesson.id] ?? lesson.challenge.starter}
-          edit={(code) => setDrafts((old) => ({ ...old, [lesson.id]: code }))}
-          dark={dark}
-        />
+        <ReportIssue.Provider value={report}>
+          <Workspace
+            key={lesson.id}
+            lesson={lesson}
+            data={datasets[lesson.id]}
+            change={(d) => setDatasets((old) => ({ ...old, [lesson.id]: d }))}
+            progress={progress[lesson.id] ?? emptyProgress}
+            save={save}
+            last={index === lessons.length - 1}
+            next={() => select(lessons[(index + 1) % lessons.length])}
+            code={drafts[lesson.id] ?? lesson.challenge.starter}
+            edit={(code) => setDrafts((old) => ({ ...old, [lesson.id]: code }))}
+            dark={dark}
+          />
+        </ReportIssue.Provider>
       </div>
       <dialog
         className="lab-dialog"

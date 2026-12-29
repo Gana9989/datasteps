@@ -1,5 +1,6 @@
 import type { MLSpec } from '@/lib/ml/types'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { ReportIssue } from './tutor/Tutor'
 import CodeEditor from './CodeEditor'
 import { usePython } from '@/lib/usePython'
 import type { PythonOutput } from '@/lib/lessons'
@@ -36,6 +37,11 @@ export default function NumericExercise({
   }, [cases, pending, cancel])
   const output =
     !pending && attempt?.cases === cases ? attempt.response : undefined
+  const report = useContext(ReportIssue)
+  useEffect(() => {
+    report(output?.error || (output?.passed === false ? output.log : ''))
+    return () => report('')
+  }, [report, output])
   function update(s: string) {
     if (s === code) return
     cancel()

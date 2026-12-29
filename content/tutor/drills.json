@@ -1,0 +1,594 @@
+{
+  "variables": {
+    "title": "Variables",
+    "idea": "An assignment evaluates the right side first, then stores that value under a name.",
+    "question": "Ava has 72 points. After bonus = 3 and score = 72 + bonus, what does bonus hold?",
+    "right": "3",
+    "other": "75",
+    "why": "Only score receives the sum. Reading a variable leaves its value intact."
+  },
+  "lists": {
+    "title": "Lists",
+    "idea": "An ordered collection can grow when you append an item to the end.",
+    "question": "A list starts as [60, 75]. How many entries does it contain after appending 90?",
+    "right": "3",
+    "other": "2",
+    "why": "Appending one score increases the length by one. The method itself returns None."
+  },
+  "slicing": {
+    "title": "Slicing",
+    "idea": "A range of positions includes its start and stops just before its end index.",
+    "question": "For [60, 70, 80, 90], which marks does [1:3] keep?",
+    "right": "70, 80",
+    "other": "70, 80, 90",
+    "why": "Position 3 is excluded from the slice."
+  },
+  "loops": {
+    "title": "Loops",
+    "idea": "A for loop repeats an indented block once for each item in a collection.",
+    "question": "If one score is appended on each pass through four names, how many scores are added?",
+    "right": "4",
+    "other": "1",
+    "why": "The indented instruction runs on all four passes."
+  },
+  "functions": {
+    "title": "Functions",
+    "idea": "A reusable calculation accepts arguments and sends a value back with return.",
+    "question": "A function only prints a mark. What does assigning its return value store?",
+    "right": "None",
+    "other": "The printed mark",
+    "why": "Printing displays text. An explicit return sends a value back to the caller."
+  },
+  "dictionaries": {
+    "title": "Dictionaries",
+    "idea": "Each unique key points to one value, so assigning to the same key replaces its old value.",
+    "question": "If the key Ava already exists, does assigning another mark to Ava add a new key?",
+    "right": "No",
+    "other": "Yes",
+    "why": "An existing key updates in place."
+  },
+  "arrays": {
+    "title": "NumPy arrays",
+    "idea": "Arithmetic with a scalar acts on every element in a numeric array.",
+    "question": "What does subtracting 1 from np.array([70, 80]) produce?",
+    "right": "[69, 79]",
+    "other": "[70, 79]",
+    "why": "Both elements take part in the subtraction."
+  },
+  "shape": {
+    "title": "Array shape",
+    "idea": "Dimension lengths describe an array. Reshaping must preserve the number of elements.",
+    "question": "Can six marks be reshaped into three rows of two?",
+    "right": "Yes",
+    "other": "No",
+    "why": "Three times two gives six positions."
+  },
+  "indexing": {
+    "title": "Array indexing",
+    "idea": "A pair of zero-based positions identifies a row and a column in a matrix.",
+    "question": "What does scores[1, 0] pick?",
+    "right": "Second row, first column",
+    "other": "First row, second column",
+    "why": "The first index selects the row and 0 selects the first column."
+  },
+  "boolean-masks": {
+    "title": "Boolean masks",
+    "idea": "A comparison creates a True or False flag per item. Only True positions survive filtering.",
+    "question": "Which mark survives scores > 80 for [80, 81]?",
+    "right": "81 only",
+    "other": "Both marks",
+    "why": "A strict comparison excludes the boundary value."
+  },
+  "broadcasting": {
+    "title": "Broadcasting",
+    "idea": "Compare array shapes from the right. Matching sizes or a dimension of one allow values to repeat across an axis.",
+    "question": "Which bonus vector fits a 2 × 3 marks array by subject?",
+    "right": "Shape (3,)",
+    "other": "Shape (2,)",
+    "why": "The trailing dimension is 3, so three bonuses can line up across both rows."
+  },
+  "axis": {
+    "title": "Array axes",
+    "idea": "Reducing a matrix along one axis removes that dimension unless you ask to keep it.",
+    "question": "For three rows and two subjects, how many sums does axis=0 produce?",
+    "right": "2",
+    "other": "3",
+    "why": "The student dimension collapses, leaving one sum for each subject."
+  },
+  "dataframe": {
+    "title": "DataFrames",
+    "idea": "A pandas table lines up named columns on a shared row index.",
+    "question": "Which part of a five-row table does tail(2) keep?",
+    "right": "Last two rows",
+    "other": "First two rows",
+    "why": "Tail reads from the end, while head reads from the beginning."
+  },
+  "selecting": {
+    "title": "Column selection",
+    "idea": "A list of column names selects a two-dimensional table, even with one name.",
+    "question": "Which selection keeps Math as a one-column DataFrame?",
+    "right": "df[['Math']]",
+    "other": "df['Math']",
+    "why": "The inner brackets build the list of column names."
+  },
+  "filtering": {
+    "title": "Row filtering",
+    "idea": "A Boolean condition on a column keeps entire rows that meet it.",
+    "question": "Which comparison includes a mark of exactly 70 in the passing group?",
+    "right": "≥ 70",
+    "other": "> 70",
+    "why": "Equality matters for records right on a cutoff."
+  },
+  "missing-values": {
+    "title": "Missing values",
+    "idea": "A missing entry means the value is unknown. Replacing it with zero changes a numerical summary.",
+    "question": "What is the mean of 80 and a missing value when missing entries are skipped?",
+    "right": "80",
+    "other": "40",
+    "why": "Only one observed mark contributes to the total and count."
+  },
+  "groupby": {
+    "title": "pandas groupby",
+    "idea": "Split the rows by category, then compute one summary for each group.",
+    "question": "Blue has marks 62 and 84. Which is its maximum?",
+    "right": "84",
+    "other": "73",
+    "why": "The maximum picks the larger mark. The mean would be 73."
+  },
+  "merge": {
+    "title": "pandas merge",
+    "idea": "Match rows across tables using a shared key. The join type determines which unmatched rows remain.",
+    "question": "A left merge has two students and only one matching grade. How many students remain?",
+    "right": "2",
+    "other": "1",
+    "why": "All left-side students stay, including the unmatched one."
+  },
+  "figure-and-axes": {
+    "title": "Figure and Axes",
+    "idea": "The figure is the whole drawing surface. Each Axes is a plotting area inside it.",
+    "question": "One figure has a 2 × 2 grid of subplots. How many plotting areas are there?",
+    "right": "4",
+    "other": "2",
+    "why": "Each row contains two axes."
+  },
+  "line": {
+    "title": "Line plot",
+    "idea": "Connected points show how a value changes along an ordered sequence.",
+    "question": "Which x-axis makes sense for a connected trend?",
+    "right": "Week number",
+    "other": "Unordered team names",
+    "why": "Adjacent weeks have a meaningful order."
+  },
+  "bar": {
+    "title": "Bar plot",
+    "idea": "Separate bars compare the sizes of values across categories.",
+    "question": "For a bar per student, what sets the bar height?",
+    "right": "The numeric mark",
+    "other": "The student name",
+    "why": "The name labels the category and the mark sets its height."
+  },
+  "scatter": {
+    "title": "Scatter plot",
+    "idea": "A point represents two measurements on the same record.",
+    "question": "With math on x and science on y, what does (70, 88) mean?",
+    "right": "Math 70, science 88",
+    "other": "Math 88, science 70",
+    "why": "Coordinates are read horizontally first."
+  },
+  "histogram": {
+    "title": "Histogram",
+    "idea": "Numeric bin edges divide a range into intervals. Each bar counts observations in its interval.",
+    "question": "How many bins do edges 0, 50, 75 and 100 define?",
+    "right": "3",
+    "other": "4",
+    "why": "Four boundaries separate three adjacent intervals."
+  },
+  "labels": {
+    "title": "Axis labels",
+    "idea": "A chart title describes the whole plot. Axis labels name each measurement and its units.",
+    "question": "Where should the words Study hours go if time runs horizontally?",
+    "right": "x-axis label",
+    "other": "y-axis label",
+    "why": "The horizontal axis is x."
+  },
+  "hue": {
+    "title": "Seaborn hue",
+    "idea": "Color separates categories without changing the x and y coordinates.",
+    "question": "What changes when you assign Team to hue in a scatter plot?",
+    "right": "Point colors",
+    "other": "Study hours",
+    "why": "The color mapping adds information about team membership."
+  },
+  "boxplot": {
+    "title": "Box plot",
+    "idea": "The box extends from the first to the third quartile, with a line at the median.",
+    "question": "What fraction of observations is represented by the middle quartiles?",
+    "right": "About half",
+    "other": "All of them",
+    "why": "The box spans the 25th through 75th percentiles."
+  },
+  "violin-plot": {
+    "title": "Violin plot",
+    "idea": "The width of a distribution at a given score shows the estimated density there.",
+    "question": "What does a bulge around 80 suggest within one violin?",
+    "right": "Many scores near 80",
+    "other": "The maximum is 80",
+    "why": "A wider section indicates more concentration around that level."
+  },
+  "heatmap": {
+    "title": "Heatmap",
+    "idea": "Each cell’s color represents a value on a shared scale.",
+    "question": "Which setting makes colors comparable across two grids of marks?",
+    "right": "The same color limits",
+    "other": "Different limits for each grid",
+    "why": "With a shared scale, equal values receive equal colors."
+  },
+  "pairplot": {
+    "title": "Pair plot",
+    "idea": "A grid compares every pair of selected variables, with single-variable summaries on the diagonal.",
+    "question": "What does an off-diagonal scatter panel compare?",
+    "right": "Two different measurements",
+    "other": "A single variable’s count",
+    "why": "The row and column identify the two variables."
+  },
+  "select": {
+    "title": "SQL SELECT",
+    "idea": "Choose which columns or expressions appear in the result.",
+    "question": "A query selects name and math from a table with six columns. How many columns are returned?",
+    "right": "2",
+    "other": "6",
+    "why": "Only the two expressions in the select list appear."
+  },
+  "where": {
+    "title": "SQL WHERE",
+    "idea": "Keep individual rows whose condition is true before grouping.",
+    "question": "For scores 70 and 72, how many rows pass score > 70?",
+    "right": "1",
+    "other": "2",
+    "why": "The value equal to the boundary is excluded."
+  },
+  "order-by": {
+    "title": "SQL ORDER BY",
+    "idea": "Sort complete rows by one or more keys. A second key can settle ties.",
+    "question": "Which score comes first when 65 and 83 are sorted DESC?",
+    "right": "83",
+    "other": "65",
+    "why": "Descending order starts at the larger value."
+  },
+  "group-by": {
+    "title": "SQL GROUP BY",
+    "idea": "Rows sharing a key contribute to a single group summary.",
+    "question": "Three sales are in East and two in West. How many grouped region totals are there?",
+    "right": "2",
+    "other": "5",
+    "why": "The number of groups follows distinct regions."
+  },
+  "having": {
+    "title": "SQL HAVING",
+    "idea": "Filter whole groups using their aggregate values after grouping.",
+    "question": "Which clause can keep teams with COUNT(*) above 3?",
+    "right": "HAVING",
+    "other": "WHERE",
+    "why": "The count is available once the groups have formed."
+  },
+  "inner-join": {
+    "title": "INNER JOIN",
+    "idea": "Return matching row pairs only. Rows without a partner disappear.",
+    "question": "One customer has two orders and another has none. How many matched pairs exist?",
+    "right": "2",
+    "other": "3",
+    "why": "Only the two orders with a matching customer produce pairs."
+  },
+  "left-join": {
+    "title": "LEFT JOIN",
+    "idea": "Preserve every row of the table on the left, filling missing partner fields with NULL.",
+    "question": "What happens to a student without a grade when students is on the left?",
+    "right": "The student stays",
+    "other": "The student disappears",
+    "why": "The grade columns are NULL in the unmatched row."
+  },
+  "right-join": {
+    "title": "RIGHT JOIN",
+    "idea": "Preserve every row on the right even if no left-side record matches.",
+    "question": "Which table is preserved in customers RIGHT JOIN orders?",
+    "right": "Orders",
+    "other": "Customers",
+    "why": "The right input is the orders table."
+  },
+  "full-join": {
+    "title": "FULL OUTER JOIN",
+    "idea": "Keep matching pairs plus unmatched rows from either side.",
+    "question": "Two one-row tables have different IDs. How many rows result from a full join on ID?",
+    "right": "2",
+    "other": "0",
+    "why": "Each unmatched record gets its own row."
+  },
+  "cross-join": {
+    "title": "CROSS JOIN",
+    "idea": "Pair every left row with every right row, without a matching condition.",
+    "question": "How many combinations are possible for three sizes and two colors?",
+    "right": "6",
+    "other": "5",
+    "why": "Multiply the row counts to count all pairs."
+  },
+  "self-join": {
+    "title": "Self join",
+    "idea": "Use two aliases for one table to compare records in different roles.",
+    "question": "How many physical tables are needed to match employees with managers in the same directory?",
+    "right": "1",
+    "other": "2",
+    "why": "Two aliases let one table play both roles."
+  },
+  "subqueries": {
+    "title": "Subquery",
+    "idea": "A nested query can supply a value for an outer comparison.",
+    "question": "Which result is suitable for a scalar comparison with a class average?",
+    "right": "One number",
+    "other": "Three columns",
+    "why": "The comparison expects a single value."
+  },
+  "ctes": {
+    "title": "Common table expression",
+    "idea": "WITH gives an intermediate result a name for the duration of a statement.",
+    "question": "Does a CTE create a permanent table?",
+    "right": "No",
+    "other": "Yes",
+    "why": "Its name is scoped to the statement."
+  },
+  "windows": {
+    "title": "Window functions",
+    "idea": "OVER computes a summary or rank across related rows while keeping individual records.",
+    "question": "How many records remain after adding a rank column to five rows?",
+    "right": "5",
+    "other": "1",
+    "why": "A window calculation annotates rows without collapsing them."
+  },
+  "mean": {
+    "title": "Arithmetic mean",
+    "idea": "Share a total equally by dividing it by the count.",
+    "question": "What is the mean of 60, 75 and 90?",
+    "right": "75",
+    "other": "80",
+    "why": "Divide the total of 225 by three."
+  },
+  "median": {
+    "title": "Median",
+    "idea": "Sort the scores and find the middle, averaging the two central scores for an even count.",
+    "question": "What is the median of 90, 50 and 65?",
+    "right": "65",
+    "other": "50",
+    "why": "In order they are 50, 65, 90."
+  },
+  "mode": {
+    "title": "Mode",
+    "idea": "Find the value or values that occur most often.",
+    "question": "What is the mode of 75, 80, 75 and 90?",
+    "right": "75",
+    "other": "80",
+    "why": "Only 75 occurs twice."
+  },
+  "variance": {
+    "title": "Variance",
+    "idea": "Squared distances from the mean measure spread in squared units.",
+    "question": "What is the population variance of 2 and 6?",
+    "right": "4",
+    "other": "2",
+    "why": "Both squared deviations from 4 are 4."
+  },
+  "standard-deviation": {
+    "title": "Standard deviation",
+    "idea": "The square root of variance expresses spread in the original units.",
+    "question": "Variance is 25 marks squared. What is the standard deviation?",
+    "right": "5 marks",
+    "other": "25 marks",
+    "why": "Five squared equals 25."
+  },
+  "outliers": {
+    "title": "Outliers",
+    "idea": "Distant observations can pull the mean more than the median.",
+    "question": "Which changes more if 82 becomes 100 in [65, 72, 82]?",
+    "right": "Mean",
+    "other": "Median",
+    "why": "The middle stays 72 while the total rises."
+  },
+  "probability": {
+    "title": "Probability",
+    "idea": "For equally likely outcomes divide favorable outcomes by all possibilities.",
+    "question": "Three of five students passed. What is the chance a uniformly chosen student passed?",
+    "right": "60%",
+    "other": "40%",
+    "why": "Three divided by five is 0.6."
+  },
+  "distributions": {
+    "title": "Distributions",
+    "idea": "Look at where values concentrate and which direction the tail extends.",
+    "question": "Most marks are high with a long tail toward low scores. Which way is the skew?",
+    "right": "Left",
+    "other": "Right",
+    "why": "Skew follows the longer tail."
+  },
+  "sampling": {
+    "title": "Sampling",
+    "idea": "Selection shapes how well a subset represents the larger population.",
+    "question": "Which sample better represents a school?",
+    "right": "Random students from every grade",
+    "other": "Only the top math class",
+    "why": "The second sample excludes entire grades."
+  },
+  "correlation": {
+    "title": "Correlation",
+    "idea": "Pearson’s coefficient measures linear association on a scale from −1 to 1.",
+    "question": "Which indicates stronger linear association?",
+    "right": "−0.9",
+    "other": "0.4",
+    "why": "Strength follows magnitude and sign gives direction."
+  },
+  "covariance": {
+    "title": "Covariance",
+    "idea": "Multiply paired deviations from each mean to see whether variables move together.",
+    "question": "What sign is one pair’s contribution when both exceed their means?",
+    "right": "Positive",
+    "other": "Negative",
+    "why": "Two positive deviations have a positive product."
+  },
+  "hypothesis-testing": {
+    "title": "Hypothesis testing",
+    "idea": "A p-value measures how surprising a result at least this extreme would be under the null model.",
+    "question": "At a 5% significance level and p = 0.02, what do you decide?",
+    "right": "Reject the null",
+    "other": "Fail to reject",
+    "why": "The p-value falls below the chosen threshold."
+  },
+  "linear-regression": {
+    "title": "Linear regression",
+    "idea": "Fit a line to predict a number. Slope gives the change per extra unit of input.",
+    "question": "With slope 2.5, what change follows two extra hours?",
+    "right": "5 marks",
+    "other": "2.5 marks",
+    "why": "Multiply the change in hours by the slope."
+  },
+  "logistic-regression": {
+    "title": "Logistic regression",
+    "idea": "A sigmoid maps a score to a probability. A cutoff determines the predicted class.",
+    "question": "Does a probability of 0.55 clear a cutoff of 0.60?",
+    "right": "No",
+    "other": "Yes",
+    "why": "The estimate is smaller than the cutoff."
+  },
+  "knn": {
+    "title": "K-nearest neighbors",
+    "idea": "The closest training examples vote on the class of a new point.",
+    "question": "Four of seven neighbors are positive. What is the majority prediction?",
+    "right": "Positive",
+    "other": "Negative",
+    "why": "Four votes exceed half of seven."
+  },
+  "decision-trees": {
+    "title": "Decision trees",
+    "idea": "Feature questions route each record to a leaf that gives a prediction.",
+    "question": "Which group has zero Gini impurity?",
+    "right": "Four positive cases",
+    "other": "Two of each label",
+    "why": "All records in a pure leaf have the same label."
+  },
+  "k-means": {
+    "title": "K-means clustering",
+    "idea": "Alternate between grouping by nearest center and averaging each group to update its center.",
+    "question": "Which labels are needed to group study hours and attendance?",
+    "right": "None",
+    "other": "Pass or fail",
+    "why": "Distances and group means drive the assignments."
+  },
+  "train-test-split": {
+    "title": "Train/test split",
+    "idea": "Set aside unseen examples before fitting to estimate performance on new data.",
+    "question": "Ten of 40 rows are held out. How many remain for training?",
+    "right": "30",
+    "other": "40",
+    "why": "Subtract the holdout size."
+  },
+  "feature-scaling": {
+    "title": "Feature scaling",
+    "idea": "Subtract the training mean and divide by the training standard deviation to compare different units.",
+    "question": "Hours have mean 4 and standard deviation 2. What is the standardized value of 6?",
+    "right": "1",
+    "other": "3",
+    "why": "Six is one standard deviation above the mean."
+  },
+  "overfitting": {
+    "title": "Overfitting",
+    "idea": "Learning exceptions too closely can hurt performance on new examples.",
+    "question": "Which accuracy pair is a stronger warning sign?",
+    "right": "Train 100%, test 58%",
+    "other": "Train 85%, test 84%",
+    "why": "The first gap is much larger."
+  },
+  "confusion-matrix": {
+    "title": "Confusion matrix",
+    "idea": "Cross-tabulate actual and predicted labels to count hits and the two kinds of mistakes.",
+    "question": "A student scored 82 but was predicted below 70. Which mistake occurred?",
+    "right": "False negative",
+    "other": "False positive",
+    "why": "The actual label was positive and the prediction negative."
+  },
+  "accuracy": {
+    "title": "Accuracy",
+    "idea": "Divide all correct predictions by the total count evaluated.",
+    "question": "Three of 20 predictions are wrong. What is accuracy?",
+    "right": "85%",
+    "other": "15%",
+    "why": "Seventeen of twenty predictions are correct."
+  },
+  "precision": {
+    "title": "Precision",
+    "idea": "Among predicted positives, measure the fraction that are actually positive.",
+    "question": "Three true positives and one false positive give what precision?",
+    "right": "75%",
+    "other": "25%",
+    "why": "Three of four positive predictions are correct."
+  },
+  "recall": {
+    "title": "Recall",
+    "idea": "Among actual positives, measure the fraction detected by the model.",
+    "question": "Eight of ten actual positives are found. What is recall?",
+    "right": "80%",
+    "other": "20%",
+    "why": "Two are missed and eight are detected."
+  },
+  "f1": {
+    "title": "F1 score",
+    "idea": "The harmonic mean of precision and recall rewards a balance between detecting positives and avoiding false alarms.",
+    "question": "Precision and recall both equal 0.8. What is F1?",
+    "right": "0.8",
+    "other": "1.6",
+    "why": "The harmonic mean of equal positive values is that same value."
+  },
+  "retail-sales": {
+    "title": "Retail sales analysis",
+    "idea": "Gross sales include all orders. For net sales, account for refunds before adding up revenue.",
+    "question": "An order worth 50 is fully refunded. What is its net revenue?",
+    "right": "0",
+    "other": "50",
+    "why": "The refund reverses the sale."
+  },
+  "student-performance": {
+    "title": "Student performance",
+    "idea": "Compare group sizes alongside mean marks when interpreting a gap.",
+    "question": "Which group mean changes more with one equally large increase in a mark?",
+    "right": "Class of 4",
+    "other": "Class of 40",
+    "why": "Each score has ten times more weight in the smaller class."
+  },
+  "customer-churn": {
+    "title": "Customer churn",
+    "idea": "Compare a prediction rule with a simple baseline on the same customers.",
+    "question": "90 of 100 customers stay. What accuracy does always predicting stay achieve?",
+    "right": "90%",
+    "other": "10%",
+    "why": "The majority rule correctly identifies the 90 who stay."
+  },
+  "house-prices": {
+    "title": "House prices",
+    "idea": "Compare predicted prices with unseen sales using the magnitude of each error.",
+    "question": "Errors are −10 and +20. What is the mean absolute error?",
+    "right": "15",
+    "other": "5",
+    "why": "Take magnitudes first so errors cannot cancel."
+  },
+  "exploratory-analysis": {
+    "title": "Exploratory analysis",
+    "idea": "Check missing values and unusual observations before interpreting summaries.",
+    "question": "Which is less sensitive to one exceptionally long trip?",
+    "right": "Median",
+    "other": "Mean",
+    "why": "One extreme duration can strongly pull the average."
+  },
+  "explorer": {
+    "title": "Data Explorer",
+    "idea": "Inspect missing entries and data types before filtering and comparing groups.",
+    "question": "Which column defines the groups for a typical mark by team?",
+    "right": "Team",
+    "other": "Mark",
+    "why": "Team identifies the category and marks provide the values to summarize."
+  }
+}

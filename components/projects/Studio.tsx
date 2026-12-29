@@ -1,4 +1,5 @@
 'use client'
+import Tutor, { ReportIssue } from '../tutor/Tutor'
 import MLLink from '../MLLink'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -145,19 +146,25 @@ export default function Studio({
     setUpload((old) => ({ file, version: old.version + 1 }))
     window.scrollTo(0, 0)
   }
+  const [issue, report] = useState('')
+  const task = p.tasks[saved.step - 1]
   const projectGuide = (
-    <ProjectGuide
-      project={p}
-      progress={saved}
-      save={save}
-      dark={dark}
-      drafts={drafts}
-      edit={(id, value) => setDrafts((d) => ({ ...d, [id]: value }))}
-      last={index === projects.length - 1}
-      next={() =>
-        index === projects.length - 1 ? select(index, true) : select(index + 1)
-      }
-    />
+    <ReportIssue.Provider value={report}>
+      <ProjectGuide
+        project={p}
+        progress={saved}
+        save={save}
+        dark={dark}
+        drafts={drafts}
+        edit={(id, value) => setDrafts((d) => ({ ...d, [id]: value }))}
+        last={index === projects.length - 1}
+        next={() =>
+          index === projects.length - 1
+            ? select(index, true)
+            : select(index + 1)
+        }
+      />
+    </ReportIssue.Provider>
   )
   return (
     <div className={'app lab-app projects' + (mini ? ' lab-mini' : '')}>
@@ -228,6 +235,36 @@ export default function Studio({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <Tutor
+            context={{
+              mode: free ? 'explorer' : 'projects',
+              id: free ? 'explorer' : p.id,
+              title: free ? 'Data Explorer' : p.title,
+              step: free
+                ? 'Local CSV'
+                : (task?.title ?? (saved.step ? 'Insights' : 'Brief')),
+              goal: free
+                ? 'Choose a sample or a local CSV to explore. Your file stays outside the tutor.'
+                : (task?.prompt ?? p.problem),
+              clue: free
+                ? 'Inspect missing values before applying one filter. Watch the row count change.'
+                : 'Identify the unit of one row. Which columns should go into the calculation?',
+              tip: free
+                ? 'Use a histogram for a single numeric column or a scatter plot for two measurements.'
+                : (task?.hint ?? p.description),
+              code:
+                !free && task
+                  ? (drafts[p.id + '-' + saved.step] ?? task.starter)
+                  : undefined,
+              issue: !free && task ? issue : undefined,
+              topics: projects.map((l) => ({
+                id: l.id,
+                title: l.title,
+                progress: progress[l.id],
+              })),
+              jump: (id) => select(projects.findIndex((l) => l.id === id)),
+            }}
+          />
           <Credit />
         </div>
       </header>

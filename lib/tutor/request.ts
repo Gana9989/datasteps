@@ -1,0 +1,85 @@
+import type { Context, Message } from './types'
+import { scrub, limits, instructions } from './privacy.mjs'
+
+export function prepare(
+  c: Context,
+  question: string,
+  code: boolean,
+  error: boolean,
+): Message {
+  const field = (k: keyof Message, v: string) =>
+    scrub(v).slice(0, limits[k]).trim()
+  return {
+    lesson: field('lesson', c.title),
+    step: field('step', c.step),
+    goal: field('goal', c.goal),
+    question: field('question', question),
+    ...(code && c.code?.trim() ? { code: field('code', c.code) } : {}),
+    ...(error && c.issue?.trim() ? { error: field('error', c.issue) } : {}),
+  }
+}
+type Model = {
+  availability: () => Promise<string>
+  create: (opts: { signal: AbortSignal }) => Promise<{
+    prompt: (input: string, opts: { signal: AbortSignal }) => Promise<string>
+    destroy: () => void
+  }>
+}
+const browserModel = () =>
+  (globalThis as typeof globalThis & { LanguageModel?: Model }).LanguageModel
+export async function hasModel() {
+  try {
+    return (await browserModel()?.availability()) === 'available'
+  } catch {
+    return false
+  }
+}
+export async function canSend(signal: AbortSignal) {
+  try {
+    const r = await fetch('/api/tutor', {
+      signal,
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+    })
+    return r.ok && (await r.json()).available === true
+  } catch {
+    return false
+  }
+}
+export async function answer(
+  message: Message,
+  online: boolean,
+  signal: AbortSignal,
+) {
+  if (!online) {
+    const model = browserModel()
+    if (!model || !(await hasModel())) throw Error('No local model')
+    const session = await model.create({ signal })
+    try {
+      const text = await session.prompt(
+        instructions + '\n' + JSON.stringify(message),
+        { signal },
+      )
+      if (!text?.trim()) throw Error('Empty reply')
+      return scrub(text).slice(0, 2200)
+    } finally {
+      session.destroy()
+    }
+  }
+  const r = await fetch('/api/tutor', {
+    method: 'POST',
+    signal,
+    redirect: 'error',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...message, consent: 'share-once' }),
+  })
+  if (r.status === 429) throw Error('limit')
+  if (!r.ok) throw Error('Unavailable')
+  const text = (await r.json()).answer
+  if (typeof text !== 'string' || !text.trim()) throw Error('Empty reply')
+  return text.slice(0, 2200)
+}

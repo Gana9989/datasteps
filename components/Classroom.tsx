@@ -1,4 +1,5 @@
 'use client'
+import Tutor from './tutor/Tutor'
 import MLLink from './MLLink'
 import ProjectsLink from './ProjectsLink'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -377,6 +378,42 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               <span>Search lessons...</span>
               <kbd>Ctrl K</kbd>
             </button>
+            <Tutor
+              context={{
+                mode: 'course',
+                id: lesson.id,
+                title: lesson.title,
+                step: lab
+                  ? 'Playground'
+                  : test
+                    ? 'Challenge'
+                    : lesson.steps[index].title,
+                goal: test
+                  ? lesson.challenge.prompt
+                  : lesson.steps[index].explanation,
+                clue: test
+                  ? 'Trace a single mark by hand. What should happen to it, and which marks should stay unchanged?'
+                  : 'Use Step on the canvas. Follow one student’s data from the input through the highlighted operation.',
+                tip: test
+                  ? lesson.challenge.hint ||
+                    'Match one bonus to each subject. Keep the bonuses in the same order as the columns.'
+                  : lesson.visual === 'chart'
+                    ? 'Change one label or one input value, run the code, and compare just that part of the plot. Restore the example when you finish.'
+                    : 'Open Explain and find the line that sets result. Predict what would change if the first mark increased by one, then run a small edit to check.',
+                code: draft.code,
+                issue:
+                  draft.output?.error || draft.diff?.title || draft.feedback,
+                topics: lessons.map((l) => ({
+                  id: l.id,
+                  title: l.title,
+                  progress: data[l.id],
+                  due: study.due.includes(l.id),
+                  missed: study.reviews[l.id]?.missed,
+                })),
+                jump: (key) =>
+                  select(lessons.find((l) => l.id === key) ?? lesson),
+              }}
+            />
             <div className="divider" />
             <button
               type="button"

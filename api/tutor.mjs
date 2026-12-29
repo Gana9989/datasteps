@@ -1,0 +1,179 @@
+import { createHmac } from 'node:crypto'
+import { isIP } from 'node:net'
+import { instructions, limits, scrub } from '../lib/tutor/privacy.mjs'
+
+const json = (status, data, extra = {}) =>
+  Response.json(data, {
+    status,
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...extra,
+    },
+  })
+const unavailable = () => json(503, { error: 'Use local help for now.' })
+const invalid = () =>
+  json(400, { error: 'Check the selected message and consent.' })
+const maxBytes = 10000
+
+async function parseRequest(req) {
+  if (Number(req.headers.get('content-length')) > maxBytes || !req.body) return
+  const reader = req.body.getReader(),
+    decoder = new TextDecoder('utf-8', { fatal: true })
+  let bytes = 0,
+    text = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > maxBytes) {
+        await reader.cancel()
+        return
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    const data = JSON.parse(text + decoder.decode())
+    if (
+      data?.consent !== 'share-once' ||
+      Object.keys(data).some(
+        (k) => k !== 'consent' && !Object.hasOwn(limits, k),
+      )
+    )
+      return
+    const clean = {}
+    for (const [key, limit] of Object.entries(limits)) {
+      const raw = data[key]
+      if (raw === undefined && (key === 'code' || key === 'error')) continue
+      if (
+        typeof raw !== 'string' ||
+        !raw.trim() ||
+        raw.length > limit ||
+        raw !== scrub(raw)
+      )
+        return
+      clean[key] = raw
+    }
+    return clean
+  } catch {
+    return
+  } finally {
+    reader.releaseLock()
+  }
+}
+async function post(fetcher, url, token, body, timeout) {
+  const r = await fetcher(url, {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeout),
+  })
+  if (!r.ok) throw Error('Service unavailable')
+  return r.json()
+}
+// One transaction counts budget per guest per minute and per deployment per UTC day.
+// Fail closed if the shared quota store does not accept every command.
+async function allowed(ip, env, fetcher, now) {
+  const minute = Math.floor(now / 60000),
+    day = Math.floor(now / 86400000)
+  const guest = createHmac('sha256', env.TUTOR_RATE_SECRET)
+    .update(day + '/' + ip)
+    .digest('hex')
+  const key = 'tutor:m:' + minute + ':' + guest,
+    global = 'tutor:d:' + day
+  const res = await post(
+    fetcher,
+    env.UPSTASH_REDIS_REST_URL + '/multi-exec',
+    env.UPSTASH_REDIS_REST_TOKEN,
+    [
+      ['INCR', key],
+      ['EXPIRE', key, 120],
+      ['INCR', global],
+      ['EXPIRE', global, 172800],
+    ],
+    3000,
+  )
+  if (
+    !Array.isArray(res) ||
+    res.length !== 4 ||
+    res.some(
+      (item) =>
+        item?.error || !Number.isSafeInteger(item?.result) || item.result < 1,
+    )
+  )
+    throw Error('Missing quota')
+  if (res[2].result > 200) return 86400 - (Math.floor(now / 1000) % 86400)
+  return res[0].result > 5 ? 60 - (Math.floor(now / 1000) % 60) : 0
+}
+
+export async function handle(req, env, fetcher, now = Date.now()) {
+  const origin = new URL(req.url).origin
+  const enabled = Boolean(
+    env.OPENAI_API_KEY &&
+    env.UPSTASH_REDIS_REST_TOKEN &&
+    env.TUTOR_RATE_SECRET?.length >= 32 &&
+    /^https:\/\/[a-z0-9-]+\.upstash\.io$/i.test(
+      env.UPSTASH_REDIS_REST_URL ?? '',
+    ) &&
+    origin === env.TUTOR_ORIGIN &&
+    origin.startsWith('https://'),
+  )
+  if (req.method === 'GET') return json(200, { available: enabled })
+  if (req.method !== 'POST')
+    return json(405, { error: 'Unsupported method.' }, { Allow: 'GET, POST' })
+  if (
+    req.headers.get('origin') !== origin ||
+    !['same-origin', null].includes(req.headers.get('sec-fetch-site'))
+  )
+    return json(403, { error: 'Same origin required.' })
+  if (
+    req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !==
+    'application/json'
+  )
+    return json(415, { error: 'JSON required.' })
+  if (!enabled) return unavailable()
+  const ip = req.headers.get('x-vercel-forwarded-for')
+  if (!ip || !isIP(ip)) return unavailable()
+  const input = await parseRequest(req)
+  if (!input) return invalid()
+  try {
+    const retry = await allowed(ip, env, fetcher, now)
+    if (retry)
+      return json(
+        429,
+        { error: 'Request limit reached.' },
+        { 'Retry-After': String(retry) },
+      )
+    const result = await post(
+      fetcher,
+      'https://api.openai.com/v1/responses',
+      env.OPENAI_API_KEY,
+      {
+        model: 'gpt-4.1-mini',
+        store: false,
+        max_output_tokens: 360,
+        instructions,
+        input: JSON.stringify(input),
+      },
+      12000,
+    )
+    const text = result.output
+      ?.find((o) => o.type === 'message' && o.role === 'assistant')
+      ?.content?.find((o) => o.type === 'output_text')?.text
+    if (
+      typeof text !== 'string' ||
+      !text.trim() ||
+      result.status !== 'completed'
+    )
+      return unavailable()
+    return json(200, { answer: scrub(text).slice(0, 2200) })
+  } catch {
+    return unavailable()
+  }
+}
+
+export default { fetch: (request) => handle(request, process.env, fetch) }

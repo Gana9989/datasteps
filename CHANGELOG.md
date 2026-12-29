@@ -1,5 +1,12 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 5 · DataSteps Tutor
+
+- Added a keyboard-accessible tutor to the course, SQL, Statistics, projects, Data Explorer and Machine Learning. Open the sparkle button for a hint, an explanation of the current code, help with a failed run or a revision suggestion.
+- Added local question matching and three practice variations for each of 74 topics. Tutor practice leaves the learner's saved challenge results unchanged.
+- Added optional browser AI and a separate Vercel function for online questions. Online help stays off until the server credentials and shared rate limits are configured. Learners review and approve each request individually. Uploaded CSV data stays in the browser.
+- Added 12 tutor tests for local help, practice, revision, request handling, privacy and service limits. See the [tutor guide](README.md#datasteps-tutor) and [service design](docs/architecture.md#datasteps-tutor).
+
 ## DataSteps 2.0 · Phase 4 · Interactive Machine Learning Lab
 
 - Added 13 JSON lessons at `/ml/` with a model experiment, a prediction question and a checked Python task in each. The lab reuses the 48 synthetic student records from the guided projects.

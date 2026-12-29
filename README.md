@@ -87,13 +87,33 @@ Choose **ML Lab** or open `/ml/?practice=1#logistic-regression` for an unsaved s
 
 Answer the prediction and pass the Python exercise for credit. The Python checker uses the current inputs and a separate example. Settings and drafts stay in the tab until reloading or leaving the route. Lesson progress is separate from other courses. See the [model conventions](docs/architecture.md#machine-learning-lab) for how the lab fits and evaluates each model.
 
+## DataSteps Tutor
+
+Open the sparkle button beside search in any of the six workspaces. Use the three hints to work toward an answer, inspect a failed run in Debug, or read the editor one line at a time. Practice offers three short variations of the current topic. They do not mark the lesson complete. Review suggests a next step based on mistakes, saved progress and topics due for revision.
+
+Ask works locally with the lesson material. On compatible browsers, the tutor can also use an already available [on-device model](https://developer.chrome.com/docs/ai/prompt-api). It never starts a model download. Check generated explanations against the lesson and run your code to verify them.
+
+To use online help, first review the question and topic. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once to OpenAI** applies only to the displayed request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
+
 ## Database and AI configuration
 
 SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
 
 **SQLite & MySQL** explains dialect differences for the current lesson. The MySQL 8 practice snippets execute on SQLite here. For example, the full-join lesson uses a left join plus unmatched orders with UNION ALL for MySQL. See the [SQLite SELECT reference](https://www.sqlite.org/lang_select.html), [MySQL join syntax](https://dev.mysql.com/doc/refman/8.4/en/join.html) and [MySQL window functions](https://dev.mysql.com/doc/refman/8.4/en/window-functions.html).
 
-Hints are local. The proposed tutor and account sync are future phases. A future tutor must use a separate rate-limited service with server-side secrets and explicit permission to send a specific excerpt. Keep API keys out of client variables, static assets and version control.
+Guest progress stays in the browser. Account sync is planned for Phase 6. Local help needs no credentials, Redis instance or database. Static servers can serve the entire course and local tutor from `out/`.
+
+Online answers are optional and may incur provider charges. Deploy the repository root on Vercel so the [function](api/tutor.mjs) is deployed alongside the static export. Set these **server-only** variables in the intended Vercel environment, then redeploy. Never use a `NEXT_PUBLIC_` prefix or commit secret values.
+
+| Variable | Value |
+| --- | --- |
+| `TUTOR_ORIGIN` | Exact HTTPS site origin without a trailing slash, such as `https://datasteps-learn.vercel.app`. Use the preview origin for a preview. |
+| `OPENAI_API_KEY` | A project API key with access to the Responses API and `gpt-4.1-mini`. |
+| `UPSTASH_REDIS_REST_URL` | HTTPS REST endpoint for a dedicated Upstash Redis instance, without a trailing slash. |
+| `UPSTASH_REDIS_REST_TOKEN` | A token with write access to that instance for shared rate limits. |
+| `TUTOR_RATE_SECRET` | An independent, randomly generated secret of at least 32 characters. |
+
+Visit `/api/tutor` on that exact origin. An `available` value of `true` means configuration is present. Test one non-sensitive question to check the provider and quota store. Missing settings or unavailable services leave local help usable. Remove the server key and redeploy to disable online help. See the [service design and data handling notes](docs/architecture.md#datasteps-tutor).
 
 ## Run from source
 

@@ -1,0 +1,365 @@
+.tutor-open,
+.tutor-head,
+.tutor-head button,
+.tutor-symbol,
+.t-foot,
+.t-option,
+.t-main,
+.t-link,
+.t-label,
+.t-actions,
+.t-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tutor-open {
+  background: var(--lilac);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 0.87rem;
+  font-weight: 750;
+  border-radius: 11px;
+  padding: 0 12px;
+  height: 38px;
+  position: relative;
+  flex: none;
+  justify-content: center;
+}
+.tutor-open i {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  background: #f07e48;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+}
+.tutor-open:hover,
+.t-main:where(:hover) {
+  box-shadow: 0 2px 6px #2f22701c;
+}
+.tutor-window {
+  width: min(500px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  overflow: hidden;
+  padding: 0;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 30px 80px #17103535;
+}
+.tutor-window :where(button, summary, textarea, input):focus-visible,
+.tutor-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tutor-window :where(button) {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  text-align: inherit;
+}
+.tutor-window :where(button:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.tutor-box {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 750px);
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0;
+  min-width: 0;
+}
+.tutor-head {
+  padding: 20px 21px 14px;
+  gap: 12px;
+}
+.tutor-head h2 {
+  font-size: 1.14rem;
+  font-weight: 780;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.tutor-head p {
+  color: var(--second);
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+.tutor-symbol {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--lilac);
+  color: var(--accent);
+  justify-content: center;
+  flex: none;
+}
+.tutor-head button {
+  margin-left: auto;
+  color: var(--second);
+  padding: 7px;
+  border-radius: 10px;
+}
+.t-tabs {
+  margin: 0 18px;
+  display: flex;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  padding: 4px;
+  gap: 2px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+.t-tabs button {
+  flex: 1;
+  text-align: center;
+  padding: 7px 5px;
+  color: var(--second);
+  font-size: 0.805rem;
+  font-weight: 690;
+  border-radius: 8px;
+}
+.t-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--panel);
+  box-shadow: 0 1px 5px #271a6020;
+}
+.t-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.t-stack,
+.t-card,
+.t-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.t-body h3 {
+  font-weight: 745;
+  line-height: 1.38;
+  font-size: 1.05rem;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.t-label {
+  color: var(--accent);
+  font-weight: 760;
+  font-size: 0.73rem;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.t-card {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--lilac) 63%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  padding: 16px;
+  gap: 8px;
+}
+.t-answer {
+  white-space: pre-wrap;
+}
+.t-main,
+.t-option,
+.t-link {
+  font-size: 0.88rem;
+  font-weight: 680;
+  border-radius: 11px;
+  min-height: 40px;
+}
+.t-main,
+.t-option {
+  padding: 10px 14px;
+  min-width: 0;
+}
+.t-actions > button {
+  flex: 1;
+  justify-content: center;
+}
+.t-main {
+  justify-content: center;
+  color: white;
+  background: var(--purple);
+}
+.t-option {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--panel);
+  gap: 12px;
+  font-weight: 560;
+}
+.t-option svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.t-option b {
+  font: 650 0.88rem var(--mono);
+  color: var(--accent);
+}
+.t-option:where(:hover),
+.tutor-head :where(button:hover) {
+  background: var(--lilac);
+}
+.t-pass {
+  border-color: #09865d;
+  background: #15b38417;
+}
+.t-wrong {
+  border-color: #de6b34;
+  background: #ec75371a;
+}
+.t-link {
+  padding: 0 2px;
+  min-height: 30px;
+  color: var(--accent);
+  width: fit-content;
+}
+.t-body small,
+.t-muted,
+.t-foot {
+  font-size: 0.815rem;
+  color: var(--second);
+  display: block;
+  font-weight: 540;
+}
+.t-foot {
+  display: flex;
+  padding: 13px 20px;
+  border-top: 1px solid var(--line);
+  justify-content: center;
+  font-size: 0.78rem;
+}
+.t-body :where(pre, textarea) {
+  padding: 11px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.t-body textarea {
+  resize: vertical;
+  min-height: 68px;
+  font: inherit;
+}
+.t-body pre {
+  font: 550 0.815rem/1.55 var(--mono);
+}
+.t-line p {
+  font-size: 0.88rem;
+  color: var(--second);
+  margin-top: 5px;
+}
+.t-body :where(summary) {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.t-line b,
+.t-preview b {
+  color: var(--accent);
+}
+.t-flag :where(pre) {
+  border-color: #e27b55;
+}
+.t-preview {
+  gap: 7px;
+  font-size: 0.81rem;
+}
+.t-check {
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+.t-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--purple);
+}
+@media (max-width: 1230px) {
+  .tutor-open span {
+    display: none;
+  }
+  .tutor-open {
+    height: 34px;
+    width: 34px;
+    padding: 0;
+  }
+}
+@media (min-width: 1001px) and (max-width: 2050px) {
+  .app .top:has(.tutor-open) .search {
+    width: 36px;
+    padding: 0;
+  }
+  .top:has(.tutor-open) .search :is(kbd, span) {
+    display: none;
+  }
+}
+@media (min-width: 886px) and (max-width: 1440px) {
+  .app .top:has(.tutor-open) .tools {
+    gap: 6px;
+  }
+  .app .top:has(.tutor-open) nav :is(button, a) {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 520px) {
+  .tutor-box {
+    max-height: 92dvh;
+  }
+  .t-tabs {
+    margin-inline: 12px;
+  }
+  .t-tabs button {
+    flex: 1 0 26%;
+    padding-block: 6px;
+  }
+  .tutor-head,
+  .t-body {
+    padding: 15px;
+  }
+  .t-foot {
+    padding: 10px;
+    font-size: 0.72rem;
+  }
+  .app .top:has(.tutor-open) .tools {
+    gap: 4px;
+  }
+  .top:has(.tutor-open) .divider {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .app .top:has(.tutor-open) .creator span {
+    display: none;
+  }
+  .tutor-open {
+    width: 30px;
+    height: 30px;
+  }
+}
+.t-body {
+  scroll-padding-block: 16px;
+}
+@media (max-width: 395px) {
+  .app .top:has(.tutor-open) .creator {
+    gap: 4px;
+  }
+  .app .top:has(.tutor-open) .creator span {
+    font-size: 0.65rem;
+  }
+  .app .top:has(.tutor-open) .creator strong {
+    font-size: 0.72rem;
+  }
+}

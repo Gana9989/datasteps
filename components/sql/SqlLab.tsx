@@ -1,4 +1,5 @@
 'use client'
+import Tutor from '../tutor/Tutor'
 import MLLink from '../MLLink'
 import ProjectsLink from '../ProjectsLink'
 import { useEffect, useRef, useState } from 'react'
@@ -367,6 +368,36 @@ export default function SqlLab({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <Tutor
+            context={{
+              mode: 'sql',
+              id: sandbox ? 'select' : lesson.id,
+              title: sandbox ? 'SQL playground' : lesson.title,
+              step: sandbox ? dataset.title : (step?.title ?? 'Challenge'),
+              goal: sandbox
+                ? 'Explore the ' +
+                  primary.name +
+                  ' table using one read-only query.'
+                : (step?.explanation ?? lesson.challenge.prompt),
+              clue: sandbox
+                ? 'Read the column names in Tables, then pick the fields you want to return.'
+                : (step?.operation ??
+                  'Decide which rows should survive. Check column names and order separately.'),
+              tip: sandbox
+                ? 'Start with a few rows using LIMIT before adding more clauses.'
+                : step
+                  ? lesson.mysql
+                  : lesson.challenge.hint,
+              code,
+              issue: stale ? undefined : error || attempt?.problem,
+              topics: lessons.map((l) => ({
+                id: l.id,
+                title: l.title,
+                progress: progress[l.id],
+              })),
+              jump: (id) => select(lessons.find((l) => l.id === id) ?? lesson),
+            }}
+          />
           <Credit />
         </div>
       </header>

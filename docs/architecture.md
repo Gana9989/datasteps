@@ -63,6 +63,21 @@ The worker samples decision regions on a 96 × 64 grid of cell centers over 0–
 
 The numeric checker runs the supplied Python twice in fresh scopes, once on the live inputs and once on a different fixture. Only the input variables are added to the learner’s namespace. The second fixture changes if its target would coincide with the live result. Passing both the prediction and code steps saves completion under `datasteps:v1:ml:<id>`. The last topic uses `datasteps:ml:current`. The practice flag isolates learning progress. No backend, credentials, external model or new package is required.
 
+## DataSteps Tutor
+
+Each workspace supplies a topic, the current task and the available editor or execution context to a shared launcher. The panel loads on demand. The lesson and its worker remain mounted during a question. Native dialog focus handling, Escape, a scrollable body and reduced motion keep the same interaction available across screen sizes.
+
+The local coach in `lib/tutor/` matches questions to lesson terms and common learner intents. It can explain a line, diagnose an error, give progressively more specific hints and recommend revision from existing progress. The drills in `content/tutor/drills.json` cover 74 topics with three variations each. These checks use their own temporary state. They never write course results. A browser with an available [Prompt API model](https://developer.chrome.com/docs/ai/prompt-api) can answer on the device. If the model is absent or fails, the lesson material remains available.
+
+### Online request boundary
+
+1. Opening online review checks `GET /api/tutor` without submitting lesson content. The learner reviews the exact text and explicitly chooses any code or error excerpt. The client filters common credentials and caps excerpts at 1,600 and 400 characters respectively. Filtering cannot detect all sensitive content. No file, table, progress history or prior conversation is attached.
+2. The [Vercel function](https://vercel.com/docs/functions/functions-api-reference) requires the configured HTTPS origin, same-origin JSON, single-use consent and a bounded set of strings. It rejects bodies over 10,000 bytes, unexpected fields and text that fails the same filter. Missing configuration, invalid proxy addresses and quota service failures disable online requests.
+3. A daily HMAC of the forwarded IP identifies a per-minute bucket. An [Upstash transaction](https://upstash.com/docs/redis/features/restapi#transactions) increments expiring counters for the guest and the shared daily budget. Limits are five attempts per minute per IP and 200 attempts per UTC day per Redis instance. Requests reaching the counters count toward the budget even if a model call fails. Redis receives counters and pseudonymous keys only.
+4. The function sends the approved text to the OpenAI Responses API with `store: false`, no tools and a bounded output. The browser renders plain text. The function has no code execution path and keeps no conversation database. Review [provider data controls](https://developers.openai.com/api/docs/guides/your-data/) before enabling this integration. Secrets and provider errors stay off the client.
+
+The tests in `tests/tutor.test.mjs` exercise local behavior and service boundaries with simulated providers. A static-only deployment has no function. It uses local help. See the [configuration guide](../README.md#database-and-ai-configuration) for deployment checks.
+
 ## Incremental plan
 
 | Phase | Scope | Verification before release |
