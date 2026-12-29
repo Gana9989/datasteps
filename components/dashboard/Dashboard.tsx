@@ -454,6 +454,7 @@ export default function Dashboard() {
                           cy="41"
                           r="35"
                           pathLength="100"
+                          opacity={s.today ? 1 : 0}
                           strokeDasharray={
                             Math.min((s.today * 100) / target, 100) + ' 100'
                           }
@@ -473,8 +474,15 @@ export default function Dashboard() {
                             : 'Ready for today?'}
                       </h3>
                       <p>
-                        Pass {target} different coding challenge
-                        {target === 1 ? '' : 's'} today.
+                        {met
+                          ? s.today === 1
+                            ? 'One challenge passed today.'
+                            : s.today + ' challenges passed today.'
+                          : target === 1
+                            ? 'Pass a coding challenge today.'
+                            : 'Pass ' +
+                              target +
+                              ' different coding challenges today.'}
                       </p>
                       <a className="ds-text" href="/?daily=1">
                         <Clock3 size={14} />

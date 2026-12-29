@@ -648,7 +648,7 @@
   .ds-col {
     display: contents;
   }
-  .ds-grid > section {
+  .ds-col > section {
     width: 100%;
   }
   .ds-hero {
