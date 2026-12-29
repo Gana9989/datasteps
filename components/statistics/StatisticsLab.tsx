@@ -28,7 +28,7 @@ function Workspace({
     Analysis
   >(lesson.id, data, create)
   return (
-    <main className="lab-main">
+    <main id="learning-content" tabIndex={-1} className="lab-main">
       {error ? (
         <section className="stat-wait" role="alert">
           <p>{error}</p>

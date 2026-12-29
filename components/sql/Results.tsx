@@ -13,6 +13,7 @@ import {
   Table2,
   Workflow,
 } from 'lucide-react'
+import { allowReplay, usePreferences } from '@/lib/workspace'
 import { useReducedMotion } from 'framer-motion'
 import type {
   Database as Data,
@@ -171,8 +172,13 @@ export default function Results({
   const reduce = useReducedMotion()
   const count = result?.rows.length ?? 0
   const [zoom, setZoom] = useState(100)
-  const [index, setIndex] = useState(auto && !reduce && count > 0 ? 0 : -1)
-  const [playing, setPlaying] = useState(auto && !reduce && count > 0)
+  const { manual } = usePreferences()
+  const autoplay = auto && allowReplay(manual, reduce) && count > 0
+  const [index, setIndex] = useState(autoplay ? 0 : -1)
+  const [playing, setPlaying] = useState(autoplay)
+  useEffect(() => {
+    if (!allowReplay(manual, reduce)) setPlaying(false)
+  }, [manual, reduce])
   const [trace, setTrace] = useState(-1)
   const focused = trace >= 0 ? trace : index
   const links = step?.links[focused]

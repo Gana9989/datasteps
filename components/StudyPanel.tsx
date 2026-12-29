@@ -8,7 +8,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ModuleIcon } from './Art'
 import type { Lesson } from '@/lib/lessons'
 import type { StudyState, Session } from '@/lib/useStudy'
@@ -55,20 +55,31 @@ export default function StudyPanel({
   open,
   close,
 }: Props) {
-  const byId = (id: string) => lessons.find((l) => l.id === id)!
+  const byId = (id: string) => lessons.find((l) => l.id === id)
+  const reduced = useReducedMotion()
   const { daily, question, queue, due, reviews, day } = study
   const target = byId(daily.code)
   const topic = byId(daily.warm)
+  if (!topic || !target)
+    return (
+      <p role="status">
+        Today’s lesson is unavailable. Refresh the course to try again.
+      </p>
+    )
   return (
     <>
-      <div className="study-tabs" role="group" aria-label="Practice options">
-        <button aria-pressed={!revision} onClick={() => tab(false)}>
+      <fieldset className="study-tabs" aria-label="Practice options">
+        <button
+          type="button"
+          aria-pressed={!revision}
+          onClick={() => tab(false)}
+        >
           Daily challenge
         </button>
-        <button aria-pressed={revision} onClick={() => tab(true)}>
+        <button type="button" aria-pressed={revision} onClick={() => tab(true)}>
           Smart revision {due.length > 0 && <b>{due.length}</b>}
         </button>
-      </div>
+      </fieldset>
       {revision ? (
         <div className="revision">
           <div className="study-caption">
@@ -87,7 +98,11 @@ export default function StudyPanel({
                 Try a challenge and it will appear here with a date for your
                 next practice.
               </p>
-              <button className="secondary" onClick={() => tab(false)}>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => tab(false)}
+              >
                 See today’s challenge
               </button>
             </div>
@@ -96,10 +111,12 @@ export default function StudyPanel({
             {queue.map((id, k) => {
               const l = byId(id),
                 r = reviews[id]
+              if (!l || !r) return null
               return (
                 <div key={id}>
                   {k === due.length && <h3>Coming up</h3>}
                   <button
+                    type="button"
                     className="study-row"
                     onClick={() => open(l, 'revision')}
                   >
@@ -143,6 +160,7 @@ export default function StudyPanel({
           </div>
           <div
             className="day-meter"
+            role="img"
             aria-label={
               Number(daily.solved) +
               Number(daily.finished) +
@@ -155,7 +173,7 @@ export default function StudyPanel({
           {daily.finished ? (
             <motion.div
               className="day-done"
-              initial={{ opacity: 0, y: 6 }}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
             >
               <span>
@@ -167,6 +185,7 @@ export default function StudyPanel({
                 arrives tomorrow.
               </p>
               <button
+                type="button"
                 className="primary"
                 onClick={due.length ? () => tab(true) : close}
               >
@@ -189,8 +208,8 @@ export default function StudyPanel({
                   const picked = daily.choice === i
                   return (
                     <button
-                      key={choice}
                       type="button"
+                      key={choice}
                       aria-pressed={picked}
                       disabled={daily.solved}
                       className={picked ? (daily.solved ? 'pass' : 'miss') : ''}
@@ -226,6 +245,7 @@ export default function StudyPanel({
                   <strong>{target.title}</strong>
                 </span>
                 <button
+                  type="button"
                   disabled={!daily.solved}
                   className="primary"
                   onClick={() => open(target, 'daily')}

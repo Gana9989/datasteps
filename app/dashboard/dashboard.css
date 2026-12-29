@@ -33,7 +33,7 @@
     .ds-head button,
     .ds-course,
     .ds-intro,
-    .ds-intro span,
+    .ds-intro > span,
     .ds-section,
     .ds-section h2,
     .ds-kicker,
@@ -97,13 +97,21 @@
 .ds-intro {
   margin: 28px 0 20px;
 }
+.ds-intro > span {
+  margin-left: auto;
+}
+.ds-intro .study-tools {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--second);
+}
 .ds-intro h1 {
   font-size: clamp(1.65rem, 2.1vw, 2.05rem);
   font-weight: 780;
   line-height: 1.22;
   letter-spacing: -0.047em;
 }
-.ds-intro span,
+.ds-intro > span,
 .ds-section > span,
 .ds-streak span,
 .ds-legend,
@@ -669,7 +677,7 @@
   .ds-page .ds-intro {
     margin: 21px 0 16px;
   }
-  .ds-intro span {
+  .ds-intro > span {
     display: none;
   }
   .ds-course {
@@ -779,5 +787,23 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-page :is(a, button, .ds-row > svg, .ds-ring circle + circle) {
     transition: none;
+  }
+}
+@media (max-width: 380px) {
+  .ds-page .ds-head .brand {
+    font-size: 1rem;
+  }
+  .ds-page .ds-head > div,
+  .ds-page .ds-head .ds-actions {
+    gap: 2px;
+  }
+  .ds-page .ds-head button.ds-account {
+    padding-inline: 6px;
+  }
+  .ds-page .ds-intro h1 {
+    font-size: 1.32rem;
+  }
+  .ds-page .ds-goalbody {
+    flex-wrap: wrap;
   }
 }

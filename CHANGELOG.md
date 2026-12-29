@@ -1,5 +1,12 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 7 · Workspace, accessibility and performance
+
+- Added Study settings to the dashboard and all six workspaces. Choose larger text, higher contrast, manual playback or a simpler editor. Keyboard users can skip to the lesson without losing its link.
+- Added adjustable desktop panels and quick panel navigation on smaller screens. The phone editor supports Python and SQL, with insertion buttons and the same challenge checker as the desktop editor.
+- Deferred Python startup until Run. Stop cancels a pending download or running calculation, and a timed-out worker is released. Ready workers can run subsequent examples.
+- Added tests for settings, replay, resizing and the Python worker lifecycle. Extended all 42 guided SQL examples to check manual playback. Added a [static export check](README.md#verify-and-deploy) for all seven routes and their initial script sizes.
+
 ## DataSteps 2.0 · Phase 6 · Personalized dashboard and optional accounts
 
 - Added a dashboard across all six workspaces. The skill map tracks nine modules, 68 lessons and five projects. Daily goals, a week of activity, streaks, six achievements, revision links and a filtered history use real progress and checked attempts.

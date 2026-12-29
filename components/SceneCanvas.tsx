@@ -1,3 +1,4 @@
+import { allowReplay, usePreferences } from '@/lib/workspace'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown, Link2 } from 'lucide-react'
@@ -20,7 +21,7 @@ type CellsProps = {
   columns?: string[]
   rows?: string[]
   visible?: Set<number>
-  role: 'input' | 'extra' | 'output'
+  gridRole: 'input' | 'extra' | 'output'
   compact?: boolean
   split?: boolean
   rejected?: boolean
@@ -37,7 +38,7 @@ function Cells({
   columns,
   rows,
   visible,
-  role,
+  gridRole,
   compact,
   split,
   rejected,
@@ -64,7 +65,7 @@ function Cells({
       (w - (names.length ? 45 : 0) - (width - 1) * 6) / width,
     ),
   )
-  const tall = height > 4 && width === 1 && role === 'output'
+  const tall = height > 4 && width === 1 && gridRole === 'output'
   const ch = tall
     ? Math.min(53, Math.floor(462 / height) - 6)
     : height > 4
@@ -100,7 +101,7 @@ function Cells({
     <section
       className={
         'block-table ' +
-        role +
+        gridRole +
         (tab ? ' is-table' : '') +
         (rejected ? ' rejected' : '')
       }
@@ -135,6 +136,7 @@ function Cells({
             {Array.from({ length: width }, (_, i) => (
               <span
                 className="table-heading"
+                // biome-ignore lint/suspicious/noArrayIndexKey: Fixed grid positions identify columns even when names repeat.
                 key={i}
                 style={{
                   fontSize: Math.min(
@@ -149,6 +151,7 @@ function Cells({
           </>
         )}
         {g.values.map((values, r) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: Sorting moves values between fixed row positions.
           <div key={r} style={{ display: 'contents' }}>
             {showIndex && <span className="table-index">{names[r]}</span>}
             {values.map((v, c) => {
@@ -158,6 +161,8 @@ function Cells({
                 str = fmt(v)
               return (
                 <motion.button
+                  type="button"
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Keep focus on the cell while its value changes.
                   key={c}
                   className={
                     'datum' +
@@ -177,7 +182,8 @@ function Cells({
                     ),
                   }}
                   animate={{
-                    opacity: lit || !hot.length || role === 'output' ? 1 : 0.46,
+                    opacity:
+                      lit || !hot.length || gridRole === 'output' ? 1 : 0.46,
                     y: lit && !reduced ? -2 : 0,
                     scale: lit && !reduced ? 1.035 : 1,
                   }}
@@ -200,7 +206,10 @@ function Cells({
                       initial={
                         reduced
                           ? false
-                          : { opacity: 0.15, y: role === 'output' ? -14 : 3 }
+                          : {
+                              opacity: 0.15,
+                              y: gridRole === 'output' ? -14 : 3,
+                            }
                       }
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.23 }}
@@ -264,7 +273,9 @@ export default function SceneCanvas({
     if (!chart) return
     let current = true
     setError(false)
-    fetch('/runtime/lessons/' + lesson.id + '.json')
+    fetch('/runtime/lessons/' + lesson.id + '.json', {
+      cache: attempt ? 'reload' : 'default',
+    })
       .then((r) => {
         if (!r.ok) throw Error()
         return r.json()
@@ -289,6 +300,7 @@ export default function SceneCanvas({
     group: string
     cell: number
   } | null>(null)
+  const { manual } = usePreferences()
   const previous = useRef(playId)
   const beats = useMemo(() => {
     const frames = scene ? trace(lesson, index, scene) : []
@@ -307,13 +319,13 @@ export default function SceneCanvas({
   useEffect(() => {
     const auto =
       !!scene &&
-      !reduced &&
+      allowReplay(manual, reduced) &&
       (previous.current !== playId || (!!step && index > 0))
     previous.current = playId
     setSelected(null)
     setPlaying(auto)
     setPos(auto ? 1 : 0)
-  }, [scene, index, reduced, playId, step])
+  }, [scene, index, reduced, playId, step, manual])
   useEffect(() => {
     if (!playing) return
     const timer = setTimeout(
@@ -424,6 +436,7 @@ export default function SceneCanvas({
         <div className="waiting-scene">
           {error ? (
             <button
+              type="button"
               onClick={() => setAttempt(attempt + 1)}
               className="secondary"
             >
@@ -448,7 +461,7 @@ export default function SceneCanvas({
           <div className="source-zone">
             <Cells
               grid={scene.input}
-              role="input"
+              gridRole="input"
               name={lesson.caption ?? label}
               columns={columns}
               rows={lesson.rows === 'students' ? names : undefined}
@@ -474,7 +487,7 @@ export default function SceneCanvas({
                 </span>
                 <Cells
                   grid={scene.extra}
-                  role="extra"
+                  gridRole="extra"
                   name={
                     scene.extraName ??
                     config.extraSource ??
@@ -497,7 +510,9 @@ export default function SceneCanvas({
             <motion.div
               className="formula"
               key={script + playId}
-              animate={{ scale: pos === 2 && count === 3 ? 1.035 : 1 }}
+              animate={{
+                scale: !reduced && pos === 2 && count === 3 ? 1.035 : 1,
+              }}
             >
               <span
                 title={script}
@@ -514,7 +529,7 @@ export default function SceneCanvas({
             <ArrowDown strokeWidth={1.7} size={28} />
             {!chart && !long && !tall && (
               <div className="aside-note" aria-hidden>
-                <svg viewBox="0 0 56 35">
+                <svg aria-hidden="true" viewBox="0 0 56 35">
                   <path
                     d="M50 30Q19 32 6 6m0 14L5 5l16 3"
                     fill="none"
@@ -536,7 +551,7 @@ export default function SceneCanvas({
                 grid={output}
                 mistake={mistake}
                 name="result"
-                role="output"
+                gridRole="output"
                 compact={table}
                 hot={beat?.output ?? []}
                 visible={
@@ -557,6 +572,7 @@ export default function SceneCanvas({
             )}
             {plot && (
               <div className="artboard">
+                {/* biome-ignore lint/performance/noImgElement: Python produces local in-memory chart images with variable dimensions. */}
                 <img
                   alt={
                     lesson.title +

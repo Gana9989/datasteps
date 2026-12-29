@@ -61,7 +61,7 @@ export default function DatasetView({
   const r = reply?.report
   const controls = r ? { report: r, options, change: setOptions } : null
   return (
-    <main className="lab-main">
+    <main id="learning-content" tabIndex={-1} className="lab-main">
       <section className="proj-data" aria-label="Dataset workspace">
         <div className="proj-heading">
           <h1>

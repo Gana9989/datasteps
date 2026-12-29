@@ -25,6 +25,7 @@ type Props = {
   next: () => void
   last: boolean
 }
+import PanelDivider from '../PanelDivider'
 export default function ProjectGuide({
   project: p,
   progress,
@@ -154,6 +155,7 @@ export default function ProjectGuide({
             </button>
             {hint && <p className="task-hint">{task.hint}</p>}
           </section>
+          <PanelDivider row />
           <Editor
             spec={spec}
             starter={task.starter}

@@ -16,6 +16,17 @@ Choose a lesson from the course outline or search with Ctrl / Cmd + K. The first
 - Run & check evaluates the actual values, tables or plotted elements. Some tasks also require practicing a specific operation. Correct answers mark the lesson as complete. The checker is for self-study.
 - Playground keeps a separate draft for each lesson during this visit. The diagrams follow the selected lesson’s input names, dimensions and operations. The guided examples are designed for small data. The console shows printed text and exceptions.
 
+## Set up your workspace
+
+Open **Study settings** in the header or press **?** outside an input. Larger text and higher contrast apply to the dashboard and workspaces. Manual playback lets you decide when course and SQL replays start. System reduced motion also disables automatic replays. You can still use Play and Step.
+
+- **Desktop** — Drag the upright divider to give more space to the visual or the editor. Drag the horizontal divider above the editor to resize the explanation. Tab to either divider and use the arrow keys. Home and End select the limits. Enter or a double-click restores the default. Reset panel sizes clears saved dimensions for all workspaces.
+- **Phone and tablet** — The bottom bar jumps to the visual, guide and editor when available. Use Settings for display options. On phones and touch devices, the simple editor offers quick insertion for indentation, paired characters and SQL keywords. You can also choose it on desktop.
+- **Keyboard** — Tab to the skip control to go directly to the learning content. Alt + 1, 2 or 3 focuses an open visual, guide or code panel outside a text field. Escape closes the settings dialog.
+- **First run** — The Python runtime and NumPy load when you run code. The first run can take longer on a slow connection. Stop cancels loading or execution. Once ready, the editor can reuse its worker for later runs.
+
+Layout and study settings belong to this browser, including in practice mode. They stay separate from learning progress, backups and account sync.
+
 ## A five-minute routine
 
 1. Open **Today** and predict the result of a short example. Choose again if you miss it. There is a warm-up for each of the 29 lessons.
@@ -32,7 +43,7 @@ Choose **SQL Lab** in the header or open `/sql/`. For a concrete first exercise,
 - The first five lessons cover SELECT, WHERE, ORDER BY, GROUP BY and HAVING. Explore inner, left, right, full outer, cross and self joins, then subqueries, common table expressions and window functions.
 - Click a value in the first result column to trace a guided example. Play, pause, step, reset or zoom. With reduced motion enabled, Run shows the complete result immediately. Custom queries replay the returned rows. Input tracing is reserved for exact guided queries with validated source links.
 - Use **Tables** to inspect the database. **Playground** switches between synthetic student, sales, employee and e-commerce datasets. A new in-memory database is created for each run. Editor drafts last until you reload or leave the page.
-- Use Ctrl or Cmd + K to search, Escape to dismiss a dialog, and Ctrl or Cmd + Enter to run. Drag the desktop divider or focus it and use the arrow keys. Enter resets its width. Resize the explanation from its bottom corner.
+- Use Ctrl or Cmd + K to search, Escape to dismiss a dialog, and Ctrl or Cmd + Enter to run. Drag the desktop divider or focus it and use the arrow keys. Enter resets its width. Use the horizontal divider to adjust the explanation height.
 - Select the flag, read the prompt, then **Run & check**. Compare the result with the target and use the hint. Each check considers column names and order, duplicate rows, NULLs, required operations and, where requested, row order. A second run includes an extra record in each table. These local checks are study aids and cannot prove equivalence for every possible database.
 - SQL progress uses `datasteps:v1:sql:<id>` and `datasteps:sql:current`. The Python course keeps its existing keys, 29-lesson completion total and review schedule. Both share the theme. Practice mode leaves saved progress alone. A preview and production have separate browser storage.
 
@@ -165,11 +176,14 @@ npm run lint
 npm run check
 npm test
 npm run build
+npm run verify:export
 ```
 
-Assets are required before a standalone test run. The lint command checks the files added in Phases 1–4 and the shared files touched by the integration. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab and `node --test tests/projects.test.mjs` for projects and CSV handling. Run `node --test tests/ml.test.mjs` for the ML models, charts, progress and Python checks.
+Assets are required before a standalone test run. Lint covers the labs, dashboard, tutor, shared course components and test files listed in the package script. TypeScript checks the project. Tests run both SQLite and Pyodide. For a quick SQL check after installation use `node scripts/sql-assets.mjs` and `node --test tests/sql.test.mjs`. After asset preparation use `node --test tests/statistics.test.mjs` for the Statistics Lab and `node --test tests/projects.test.mjs` for projects and CSV handling. Run `node --test tests/ml.test.mjs` for the ML models, charts, progress and Python checks.
 
-Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/`, `/projects/`, `/explorer/`, `/ml/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
+After a build, `npm run verify:export` checks all seven pages for the skip control, landmark, required local files and a 900 KiB budget per page for uncompressed, statically linked scripts. It also checks for unexpected runtime preloads. This measures the exported files. Use a browser to verify interactive behavior and network timing.
+
+Vercel is connected to the GitHub repository. Push a feature branch for a preview. Review `/`, `/sql/`, `/statistics/`, `/projects/`, `/explorer/`, `/ml/`, `/dashboard/` and the worker assets before merging. Updates to `main` deploy to the existing production domain. The checked-in `vercel.json` builds from the repository root with `npm run build` and publishes the static `out/` directory. No environment variables are required. Leave preview access controls in place.
 
 The export also works on a static HTTP host at the root of an origin. Serve directory indexes, JavaScript modules and WASM with the correct MIME types. Serve over HTTP or HTTPS so the browser can load the worker. For example, run `python -m http.server 51748 --bind 127.0.0.1 --directory out` and visit http://127.0.0.1:51748/.
 

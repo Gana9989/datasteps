@@ -101,6 +101,7 @@ type Props = {
   code: string
   edit: (s: string) => void
 }
+import PanelDivider from '../PanelDivider'
 export default function Guide({
   lesson: l,
   progress: p,
@@ -221,6 +222,7 @@ export default function Guide({
           </div>
         )}
       </section>
+      {p.step === 2 && <PanelDivider row />}
       {p.step === 0 && (
         <section className="panel stat-application">
           <h3>

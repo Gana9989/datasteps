@@ -29,7 +29,7 @@ function Workspace({
     lesson.id === 'knn' || lesson.id === 'feature-scaling' ? 45 : 0,
   )
   return (
-    <main className="lab-main">
+    <main id="learning-content" tabIndex={-1} className="lab-main">
       {error ? (
         <section className="stat-wait" role="alert">
           <p>{error}</p>

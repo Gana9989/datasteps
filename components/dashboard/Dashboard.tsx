@@ -1,4 +1,5 @@
 'use client'
+import WorkspaceTools from '../WorkspaceTools'
 import {
   useEffect,
   useState,
@@ -360,7 +361,7 @@ export default function Dashboard() {
           </div>
         </div>
       </header>
-      <main>
+      <main id="learning-content" tabIndex={-1}>
         {problem && (
           <div className="ds-warning" role="alert">
             {problem}
@@ -383,6 +384,7 @@ export default function Dashboard() {
                   day: 'numeric',
                 })}
               </span>
+              <WorkspaceTools dashboard />
             </div>
             <div className="ds-grid">
               <div className="ds-col">

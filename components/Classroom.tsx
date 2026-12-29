@@ -1,4 +1,5 @@
 'use client'
+import PanelDivider from './PanelDivider'
 import { DashboardLink } from './dashboard/Tracking'
 import { logAttempt } from '@/lib/dashboard/attempts'
 import Tutor from './tutor/Tutor'
@@ -459,7 +460,11 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               />
             </div>
           )}
-          <main className="workspace-content">
+          <main
+            id="learning-content"
+            tabIndex={-1}
+            className="workspace-content"
+          >
             {lesson.visual === 'array-add' ? (
               <ArrayCanvas
                 key={
@@ -481,7 +486,8 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                 toggleFull={() => setFull(!full)}
               />
             )}
-            <div className="right">
+            <PanelDivider />
+            <div className="right" id="lab-rail">
               {!lab && (
                 <StepGuide
                   {...{
@@ -499,6 +505,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                   toggleHint={() => setHint(!hint)}
                 />
               )}
+              {!lab && <PanelDivider row />}
               <CodeEditor
                 {...{ dark, run, test, python }}
                 code={draft.code}

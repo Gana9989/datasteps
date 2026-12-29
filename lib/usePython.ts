@@ -14,17 +14,44 @@ export function usePython() {
   const worker = useRef<Worker | null>(null)
   const ready = useRef(false)
   const job = useRef<Job | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+    'idle',
+  )
   const [loadingPackages, setLoadingPackages] = useState(false)
   const [running, setRunning] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const start = useCallback(() => {
+  const sendJob = useRef(() => {})
+  const release = useCallback(() => {
     clearTimeout(timer.current)
     worker.current?.terminate()
+    worker.current = null
     ready.current = false
+    sendJob.current = () => {}
+  }, [])
+  const stop = useCallback(() => {
+    release()
+    job.current = null
+    setStatus('idle')
+    setLoadingPackages(false)
+    setRunning(false)
+  }, [release])
+  const start = useCallback(() => {
+    release()
     setStatus('loading')
     setLoadingPackages(false)
-    const w = new Worker('/workers/python.js')
+    let w: Worker
+    try {
+      w = new Worker('/workers/python.js')
+    } catch {
+      const current = job.current
+      stop()
+      setStatus('error')
+      current?.finish({
+        error: 'Python could not start. Try reloading this page.',
+        log: '',
+      })
+      return
+    }
     worker.current = w
     const finish = (response: PythonOutput) => {
       clearTimeout(timer.current)
@@ -36,8 +63,7 @@ export function usePython() {
     }
     const fail = () => {
       if (worker.current !== w) return
-      w.terminate()
-      ready.current = false
+      release()
       setStatus('error')
       finish({
         error: "Python couldn't load. Check the connection and run again.",
@@ -75,34 +101,26 @@ export function usePython() {
           error:
             'Run stopped after 20 seconds. Check for a loop that never ends.',
         })
-        start()
+        stop()
       }, 20000)
     }
     sendJob.current = send
-  }, [])
-  const sendJob = useRef(() => {})
+  }, [release, stop])
   const cancel = useCallback(() => {
-    if (job.current) {
-      job.current = null
-      setRunning(false)
-      if (ready.current) start()
-    }
-  }, [start])
+    if (job.current) stop()
+  }, [stop])
   useEffect(() => {
-    start()
     return () => {
-      clearTimeout(timer.current)
-      worker.current?.terminate()
-      worker.current = null
+      release()
       job.current = null
     }
-  }, [start])
+  }, [release])
   function run(code: string, spec: Job['spec'], finish: Job['finish']) {
     if (job.current) return
     job.current = { code, spec, finish }
     setRunning(true)
     if (ready.current) sendJob.current()
-    else if (status === 'error') start()
+    else if (!worker.current) start()
   }
   return { status, running, run, cancel, start, loadingPackages }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import SkipLink from '@/components/SkipLink'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import './globals.css'
@@ -7,6 +8,7 @@ import './course.css'
 import './study.css'
 import './navigation.css'
 import './tutor.css'
+import './workspace.css'
 export const metadata: Metadata = {
   title: 'DataSteps — Learn data science visually',
   description:
@@ -18,9 +20,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <script>
           {
-            "try{if(localStorage.getItem('datasteps:theme')==='dark') document.documentElement.dataset.theme='dark'}catch{}"
+            "try{const root=document.documentElement;if(localStorage.getItem('datasteps:theme')==='dark')root.dataset.theme='dark';const p=JSON.parse(localStorage.getItem('datasteps:workspace:v1')||'{}');if(p.large===true)root.classList.add('ds-large');if(p.contrast===true)root.classList.add('ds-contrast')}catch{}"
           }
         </script>
+        <SkipLink />
         {children}
       </body>
     </html>

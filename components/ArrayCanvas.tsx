@@ -1,3 +1,4 @@
+import { allowReplay, usePreferences } from '@/lib/workspace'
 import course from '@/content/course.json'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -23,7 +24,7 @@ export function useFit() {
       const { width, height } = entry.contentRect
       set(Math.min(1.32, width / 646, height / 594))
     })
-    observer.observe(box.current!)
+    if (box.current) observer.observe(box.current)
     return () => observer.disconnect()
   }, [])
   return { box, fit }
@@ -83,15 +84,19 @@ export default function ArrayCanvas({
   const [pos, setPos] = useState(0)
   const [pick, setPick] = useState<number[] | null>(null)
   const reduced = useReducedMotion()
+  const { manual } = usePreferences()
   const last = useRef(playId)
   useEffect(() => {
     const run = last.current !== playId
     last.current = playId
-    const auto = !reduced && (run || (index > 0 && !!step))
+    const auto =
+      frame.marks.length > 0 &&
+      allowReplay(manual, reduced) &&
+      (run || (index > 0 && !!step))
     setPlaying(auto)
     setPos(auto ? 1 : 0)
     setPick(null)
-  }, [index, step, playId, frame, reduced])
+  }, [index, step, playId, frame, reduced, manual])
   useEffect(() => {
     if (!playing) return
     const id = setTimeout(
@@ -158,9 +163,8 @@ export default function ArrayCanvas({
     const out = kind === 'result',
       b = kind === 'bonus'
     return (
-      <div
+      <section
         className={'array ' + kind}
-        role="group"
         aria-label={
           out ? 'Output matrix' : b ? 'Bonus input' : 'Student marks input'
         }
@@ -197,10 +201,11 @@ export default function ArrayCanvas({
               const name = students[r] ?? 'Row ' + (r + 1)
               const subject = subjects[c] ?? String(c + 1)
               return (
-                <div className="cell-box" key={r + '-' + c}>
+                <div className="cell-box" key={name + '-' + subject}>
                   {r === 0 && <span className="subject">{subject}</span>}
                   {c === 0 && !b && <span className="student">{name}</span>}
                   <motion.button
+                    type="button"
                     aria-label={
                       name +
                       ' ' +
@@ -280,7 +285,7 @@ export default function ArrayCanvas({
             }),
           )}
         </div>
-      </div>
+      </section>
     )
   }
   return (
@@ -306,7 +311,7 @@ export default function ArrayCanvas({
           </div>
           {matrix('bonus')}
         </div>
-        <div className="operation" aria-label="Operation">
+        <section className="operation" aria-label="Operation">
           <div className="flow-line" />
           <div className="formula" role="status">
             {equation ? (
@@ -330,9 +335,15 @@ export default function ArrayCanvas({
             )}
           </div>
           <div className="flow-line down" />
-        </div>
+        </section>
         <div className="note" aria-hidden>
-          <svg width="54" height="55" viewBox="0 0 54 55" fill="none">
+          <svg
+            aria-hidden="true"
+            width="54"
+            height="55"
+            viewBox="0 0 54 55"
+            fill="none"
+          >
             <path
               d="M48 49Q11 48 10 7m-7 9 7-11 10 9"
               stroke="currentColor"
@@ -349,9 +360,7 @@ export default function ArrayCanvas({
             ))}
           </span>
         </div>
-        <div className="output-data" aria-label="Output">
-          {matrix('result')}
-        </div>
+        <div className="output-data">{matrix('result')}</div>
       </>
     </Viewer>
   )
@@ -385,7 +394,7 @@ export function Viewer({
   const scale = (fit * zoom) / 100
   useEffect(() => {
     const div = box.current
-    if (!div) return
+    if (!div || scale <= 0) return
     div.scrollLeft = (div.scrollWidth - div.clientWidth) / 2
     div.scrollTop = (div.scrollHeight - div.clientHeight) / 2
   }, [scale, box])
@@ -402,6 +411,7 @@ export function Viewer({
           <h1>{lesson.title}</h1>
         </div>
         <button
+          type="button"
           className="icon-button square"
           title={full ? 'Exit focus mode (Esc)' : 'Focus on canvas'}
           aria-label={full ? 'Exit focus mode' : 'Focus on canvas'}
@@ -424,16 +434,20 @@ export function Viewer({
         </div>
       </div>
       <div className="canvas-foot flex items-center justify-center">
-        <div
+        <fieldset
           className="playback flex items-center"
-          role="group"
           aria-label={
             pos
               ? 'Animation frame ' + pos + ' of ' + count
               : 'Animation controls, ' + count + ' frames'
           }
         >
-          <button className="primary play" disabled={!count} onClick={play}>
+          <button
+            type="button"
+            className="primary play"
+            disabled={!count}
+            onClick={play}
+          >
             {playing ? (
               <Pause fill="currentColor" />
             ) : (
@@ -442,6 +456,7 @@ export function Viewer({
             {playing ? 'Pause' : 'Play'}
           </button>
           <button
+            type="button"
             className="step-once"
             title="Advance one animation frame"
             disabled={!count}
@@ -451,6 +466,7 @@ export function Viewer({
             Step
           </button>
           <button
+            type="button"
             className="icon-button"
             title="Reset animation"
             aria-label="Reset animation"
@@ -460,6 +476,7 @@ export function Viewer({
           </button>
           <div className="divider" />
           <button
+            type="button"
             className="icon-button"
             title="Zoom out"
             disabled={zoom <= 50}
@@ -469,6 +486,7 @@ export function Viewer({
             <Minus />
           </button>
           <button
+            type="button"
             className="percent"
             title="Reset zoom"
             onClick={() => setZoom(100)}
@@ -476,6 +494,7 @@ export function Viewer({
             {zoom}%
           </button>
           <button
+            type="button"
             className="icon-button"
             title="Zoom in"
             disabled={zoom >= 200}
@@ -484,7 +503,7 @@ export function Viewer({
           >
             <Plus />
           </button>
-        </div>
+        </fieldset>
       </div>
     </section>
   )

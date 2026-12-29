@@ -268,11 +268,14 @@ test('Saving all 14 SQL lessons preserves existing guest progress, theme and rev
 })
 test('All guided results show the complete table with reduced motion and keep manual controls', () => {
   let reduced = true
+  let manual = false
+  const { allowReplay } = loadModule('lib/workspace.ts')
   const { default: Results } = loadModule(
     'components/sql/Results.tsx',
     {},
     {
       'framer-motion': { useReducedMotion: () => reduced },
+      '@/lib/workspace': { allowReplay, usePreferences: () => ({ manual }) },
     },
   )
   for (const id of catalog) {
@@ -301,6 +304,9 @@ test('All guided results show the complete table with reduced motion and keep ma
         result.rows.length,
       )
       reduced = false
+      manual = true
+      assert.equal(render(), still)
+      manual = false
       const initial = render()
       assert.match(initial, />Pause</)
       assert.equal(

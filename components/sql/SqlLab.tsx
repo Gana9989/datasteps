@@ -472,7 +472,7 @@ export default function SqlLab({
             </div>
           </aside>
         )}
-        <main className="lab-main">
+        <main id="learning-content" tabIndex={-1} className="lab-main">
           <Results
             key={key + '-' + (attempt?.serial ?? 'new')}
             dataset={dataset}
@@ -632,6 +632,7 @@ export default function SqlLab({
                 </div>
               </section>
             )}
+            <PanelDivider row />
             <div className="sql-resource">
               <button type="button" onClick={() => setDialog('data')}>
                 <Table2 size={16} />

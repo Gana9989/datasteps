@@ -1,3 +1,4 @@
+import SimpleEditor, { useEditorMode } from '../SimpleEditor'
 import { useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import {
@@ -31,6 +32,7 @@ export default function SqlEditor({
   restore,
   check,
 }: Props) {
+  const { simple, large } = useEditorMode()
   const command = useRef(run)
   command.current = run
   const [copied, setCopied] = useState(false)
@@ -71,20 +73,8 @@ export default function SqlEditor({
         </button>
       </div>
       <div className="editor-area">
-        {plain ? (
-          <textarea
-            className="plain-sql"
-            aria-label="SQL query"
-            value={code}
-            spellCheck={false}
-            onChange={(e) => edit(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault()
-                run()
-              }
-            }}
-          />
+        {plain || simple ? (
+          <SimpleEditor language="sql" code={code} edit={edit} run={run} />
         ) : (
           <Editor
             language="sql"
@@ -111,8 +101,8 @@ export default function SqlEditor({
             options={{
               ariaLabel: 'SQL query',
               fontFamily: '"JetBrains Mono Variable", monospace',
-              fontSize: 14,
-              lineHeight: 23,
+              fontSize: large ? 16 : 14,
+              lineHeight: large ? 25 : 23,
               automaticLayout: true,
               tabFocusMode: true,
               renderLineHighlight: 'none',

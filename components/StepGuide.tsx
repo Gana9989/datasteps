@@ -1,23 +1,27 @@
 import { Fragment } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Check, ChevronLeft, ChevronRight, Flag, Trophy } from 'lucide-react'
 import { clockText } from '@/lib/study'
 import type { Session } from '@/lib/useStudy'
 import type { Lesson } from '@/lib/lessons'
 
 function Rich({ text }: { text: string }) {
+  let offset = 0
   return (
     <>
-      {text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+      {text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part) => {
+        if (!part) return null
+        const start = offset
+        offset += part.length
         if (part.startsWith('**'))
-          return <strong key={i}>{part.slice(2, -2)}</strong>
+          return <strong key={start}>{part.slice(2, -2)}</strong>
         if (part.startsWith('`'))
           return (
-            <code key={i} className={'tag ' + part.slice(1, -1)}>
+            <code key={start} className={'tag ' + part.slice(1, -1)}>
               {part.slice(1, -1)}
             </code>
           )
-        return <Fragment key={i}>{part}</Fragment>
+        return <Fragment key={start}>{part}</Fragment>
       })}
     </>
   )
@@ -48,6 +52,7 @@ export default function StepGuide({
   toggleHint,
   onNext,
 }: Props) {
+  const reduced = useReducedMotion()
   const steps = lesson.steps
   const current = steps[index]
   const test = index === steps.length
@@ -75,7 +80,8 @@ export default function StepGuide({
           <div className="segments flex items-center">
             {steps.map((s, i) => (
               <button
-                key={i}
+                type="button"
+                key={s.title}
                 title={s.title}
                 aria-label={'Step ' + (i + 1) + ', ' + s.title}
                 aria-current={index === i ? 'step' : undefined}
@@ -84,6 +90,7 @@ export default function StepGuide({
               />
             ))}
             <button
+              type="button"
               className={'flag ' + (test || complete ? 'filled' : '')}
               title="Try the challenge"
               aria-label="Try the challenge"
@@ -97,9 +104,9 @@ export default function StepGuide({
       <motion.div
         key={index}
         aria-live="polite"
-        initial={{ opacity: 0.45, y: 3 }}
+        initial={reduced ? false : { opacity: 0.45, y: 3 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24 }}
+        transition={{ duration: reduced ? 0 : 0.24 }}
       >
         <h2>
           {test
@@ -130,6 +137,7 @@ export default function StepGuide({
       <div className="guide-actions flex">
         {!(session && success) && (
           <button
+            type="button"
             className="secondary"
             disabled={!index}
             onClick={session ? exit : () => go(index - 1)}
@@ -139,23 +147,31 @@ export default function StepGuide({
           </button>
         )}
         {session && success ? (
-          <button className="primary" onClick={exit}>
+          <button type="button" className="primary" onClick={exit}>
             <Check />
             {session === 'daily' ? 'Finish day' : 'Review list'}
           </button>
         ) : test ? (
           success ? (
-            <button className="primary" onClick={onNext ?? (() => go(0))}>
+            <button
+              type="button"
+              className="primary"
+              onClick={onNext ?? (() => go(0))}
+            >
               <Check />
               {onNext ? 'Next lesson' : 'Review lesson'}
             </button>
           ) : (
-            <button className="secondary" onClick={toggleHint}>
+            <button type="button" className="secondary" onClick={toggleHint}>
               {hint ? 'Hide hint' : 'Show hint'}
             </button>
           )
         ) : (
-          <button className="primary" onClick={() => go(index + 1)}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => go(index + 1)}
+          >
             {index === steps.length - 1 ? 'Challenge' : 'Next step'}
             <ChevronRight />
           </button>
