@@ -1,4 +1,6 @@
 'use client'
+import { DashboardLink, Track } from './dashboard/Tracking'
+import { logAttempt } from '@/lib/dashboard/attempts'
 import Tutor, { ReportIssue } from './tutor/Tutor'
 import MLLink from './MLLink'
 import ProjectsLink from './ProjectsLink'
@@ -29,7 +31,7 @@ import { Credit } from './StudyPanel'
 
 import {
   emptyProgress,
-  loadProgress,
+  openProgress,
   saveProgress,
   type Progress,
 } from '@/lib/progress'
@@ -110,7 +112,7 @@ export default function LessonLab<L extends Entry, D>({
     if (!isolated) {
       setProgress(
         Object.fromEntries(
-          lessons.map((l) => [l.id, loadProgress(lessonKey(l.id), 2)]),
+          lessons.map((l) => [l.id, openProgress(lessonKey(l.id), 2)]),
         ),
       )
       try {
@@ -242,6 +244,7 @@ export default function LessonLab<L extends Entry, D>({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <DashboardLink />
           <Tutor
             context={{
               mode,
@@ -331,19 +334,25 @@ export default function LessonLab<L extends Entry, D>({
           </div>
         </aside>
         <ReportIssue.Provider value={report}>
-          <Workspace
-            key={lesson.id}
-            lesson={lesson}
-            data={datasets[lesson.id]}
-            change={(d) => setDatasets((old) => ({ ...old, [lesson.id]: d }))}
-            progress={progress[lesson.id] ?? emptyProgress}
-            save={save}
-            last={index === lessons.length - 1}
-            next={() => select(lessons[(index + 1) % lessons.length])}
-            code={drafts[lesson.id] ?? lesson.challenge.starter}
-            edit={(code) => setDrafts((old) => ({ ...old, [lesson.id]: code }))}
-            dark={dark}
-          />
+          <Track.Provider
+            value={(ok) => logAttempt(lessonKey(lesson.id), ok, practice)}
+          >
+            <Workspace
+              key={lesson.id}
+              lesson={lesson}
+              data={datasets[lesson.id]}
+              change={(d) => setDatasets((old) => ({ ...old, [lesson.id]: d }))}
+              progress={progress[lesson.id] ?? emptyProgress}
+              save={save}
+              last={index === lessons.length - 1}
+              next={() => select(lessons[(index + 1) % lessons.length])}
+              code={drafts[lesson.id] ?? lesson.challenge.starter}
+              edit={(code) =>
+                setDrafts((old) => ({ ...old, [lesson.id]: code }))
+              }
+              dark={dark}
+            />
+          </Track.Provider>
         </ReportIssue.Provider>
       </div>
       <dialog

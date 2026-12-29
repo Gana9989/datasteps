@@ -1,4 +1,6 @@
 'use client'
+import { DashboardLink, Track } from '../dashboard/Tracking'
+import { logAttempt } from '@/lib/dashboard/attempts'
 import Tutor, { ReportIssue } from '../tutor/Tutor'
 import MLLink from '../MLLink'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -27,7 +29,7 @@ import { Brand } from '../Art'
 import { Credit } from '../StudyPanel'
 import {
   emptyProgress,
-  loadProgress,
+  openProgress,
   saveProgress,
   type Progress,
 } from '@/lib/progress'
@@ -80,7 +82,7 @@ export default function Studio({
         Object.fromEntries(
           projects.map((v) => [
             v.id,
-            loadProgress(keyFor(v.id), v.tasks.length + 1),
+            openProgress(keyFor(v.id), v.tasks.length + 1),
           ]),
         ),
       )
@@ -150,20 +152,24 @@ export default function Studio({
   const task = p.tasks[saved.step - 1]
   const projectGuide = (
     <ReportIssue.Provider value={report}>
-      <ProjectGuide
-        project={p}
-        progress={saved}
-        save={save}
-        dark={dark}
-        drafts={drafts}
-        edit={(id, value) => setDrafts((d) => ({ ...d, [id]: value }))}
-        last={index === projects.length - 1}
-        next={() =>
-          index === projects.length - 1
-            ? select(index, true)
-            : select(index + 1)
-        }
-      />
+      <Track.Provider
+        value={(ok) => logAttempt(keyFor(p.id), ok, practice, saved.step)}
+      >
+        <ProjectGuide
+          project={p}
+          progress={saved}
+          save={save}
+          dark={dark}
+          drafts={drafts}
+          edit={(id, value) => setDrafts((d) => ({ ...d, [id]: value }))}
+          last={index === projects.length - 1}
+          next={() =>
+            index === projects.length - 1
+              ? select(index, true)
+              : select(index + 1)
+          }
+        />
+      </Track.Provider>
     </ReportIssue.Provider>
   )
   return (
@@ -235,6 +241,7 @@ export default function Studio({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <DashboardLink />
           <Tutor
             context={{
               mode: free ? 'explorer' : 'projects',

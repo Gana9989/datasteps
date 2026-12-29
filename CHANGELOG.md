@@ -1,5 +1,12 @@
 # Changelog
 
+## DataSteps 2.0 · Phase 6 · Personalized dashboard and optional accounts
+
+- Added a dashboard across all six workspaces. The skill map tracks nine modules, 68 lessons and five projects. Daily goals, a week of activity, streaks, six achievements, revision links and a filtered history use real progress and checked attempts.
+- Added versioned JSON backups, preview before import, a previous copy for recovery and merging that keeps completed work. Existing guest progress counts without inventing older attempts. CSV data and editor drafts stay out of progress records.
+- Added an optional MySQL account service with private sign-in keys, key replacement and explicit cross-device sync. Static deployments retain local study, export and import without accounts.
+- Improved local tutor comparisons when learners ask about two named topics together. Added dashboard, storage, privacy and account tests, including a separate two-device MySQL integration suite. See the [dashboard guide](README.md#personalized-learning-dashboard).
+
 ## DataSteps 2.0 · Phase 5 · DataSteps Tutor
 
 - Added a keyboard-accessible tutor to the course, SQL, Statistics, projects, Data Explorer and Machine Learning. Open the sparkle button for a hint, an explanation of the current code, help with a failed run or a revision suggestion.

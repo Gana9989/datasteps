@@ -1,4 +1,6 @@
 'use client'
+import { DashboardLink } from '../dashboard/Tracking'
+import { logAttempt } from '@/lib/dashboard/attempts'
 import Tutor from '../tutor/Tutor'
 import MLLink from '../MLLink'
 import ProjectsLink from '../ProjectsLink'
@@ -28,7 +30,7 @@ import { Brand } from '../Art'
 import { Credit } from '../StudyPanel'
 import {
   emptyProgress,
-  loadProgress,
+  openProgress,
   saveProgress,
   type Progress,
 } from '@/lib/progress'
@@ -189,6 +191,7 @@ export default function SqlLab({
           auto: manual,
           serial: ++serial.current,
         })
+        if (check) logAttempt(lessonKey(lesson.id), !!response.passed, practice)
         if (check && response.passed)
           persist(lesson, { ...current, complete: true })
       },
@@ -223,7 +226,7 @@ export default function SqlLab({
         Object.fromEntries(
           lessons.map((l) => [
             l.id,
-            loadProgress(lessonKey(l.id), l.steps.length),
+            openProgress(lessonKey(l.id), l.steps.length),
           ]),
         ),
       )
@@ -368,6 +371,7 @@ export default function SqlLab({
           >
             {dark ? <Sun /> : <Moon />}
           </button>
+          <DashboardLink />
           <Tutor
             context={{
               mode: 'sql',

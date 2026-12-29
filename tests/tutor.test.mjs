@@ -121,6 +121,10 @@ test('Local retrieval uses lesson terms, question intent and current draft', () 
     /broadcasting/i,
   )
   assert.match(
+    coach.reply(base, 'What is precision and recall?').note,
+    /recall/i,
+  )
+  assert.match(
     coach.reply(base, 'difference between precision and recall').note,
     /predicted positives/i,
   )

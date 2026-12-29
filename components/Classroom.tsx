@@ -1,4 +1,6 @@
 'use client'
+import { DashboardLink } from './dashboard/Tracking'
+import { logAttempt } from '@/lib/dashboard/attempts'
 import Tutor from './tutor/Tutor'
 import MLLink from './MLLink'
 import ProjectsLink from './ProjectsLink'
@@ -140,6 +142,19 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
         if (found) setLesson(found)
       } catch {}
     }
+    const linked = lessons.find((l) => l.id === location.hash.slice(1))
+    if (linked) {
+      setLesson(linked)
+      if (new URLSearchParams(location.search).has('review'))
+        setSession('revision')
+      history.replaceState(
+        null,
+        '',
+        location.pathname + (isolated ? '?practice=1' : ''),
+      )
+    }
+    if (new URLSearchParams(location.search).get('daily') === '1')
+      setPopup('daily')
     const media = matchMedia('(max-width: 1000px)')
     const change = () => setMobile(media.matches)
     change()
@@ -254,8 +269,10 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
             complete: true,
             visited: Array.from(new Set([...progress.visited, index])),
           })
-        if (!output.error || /^Line \d+/.test(output.error))
+        if (!output.error || /^Line \d+/.test(output.error)) {
+          logAttempt(lesson.id, passed, practice)
           study.check(lesson.id, passed, session)
+        }
       }
       update({
         code,
@@ -378,6 +395,7 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
               <span>Search lessons...</span>
               <kbd>Ctrl K</kbd>
             </button>
+            <DashboardLink />
             <Tutor
               context={{
                 mode: 'course',
@@ -610,6 +628,9 @@ export default function Classroom({ lessons }: { lessons: Lesson[] }) {
                 <p>
                   {done.length} of {countAll} lessons completed
                 </p>
+                <a className="review-link" href="/dashboard/">
+                  Learning dashboard <span>All modules →</span>
+                </a>
                 <span className="track">
                   <span
                     style={{ width: (100 * done.length) / countAll + '%' }}

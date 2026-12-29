@@ -95,13 +95,44 @@ Ask works locally with the lesson material. On compatible browsers, the tutor ca
 
 To use online help, first review the question and topic. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once to OpenAI** applies only to the displayed request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
 
+## Personalized learning dashboard
+
+Open `/dashboard/` with the four-panel icon in any workspace. The **Skill map** spans the five original modules, SQL, Statistics, Machine Learning and Projects. Expand a module to see individual lessons, current skills and review links. Each of the 68 lessons and five projects is worth one completion. Data Explorer is open practice.
+
+- **Daily goal** counts different coding challenges passed on the learner's local calendar day. Set a target of one to five. Each project task counts separately. One passing challenge keeps a streak going. The five-minute challenge remains available from here.
+- **Up next** prioritizes a missed task, work in progress, due reviews and new material. A completed lesson stays complete when it comes up for revision.
+- **History** shows new graded attempts by module. Earlier versions saved completion and review information without a full attempt history. The dashboard keeps those completions. The timeline and streak use recorded attempts only. Practice mode, tutor drills and playground runs do not create entries.
+- **Backup** exports a versioned JSON file. On another device, choose Backup, pick the file and confirm the merge. The browser saves a downloadable copy of its previous progress before the merge. Keep external backups before clearing browser storage. Imports accept up to 1 MiB and combined histories up to 5,000 attempts. Local history keeps the most recent 5,000 attempts.
+
+### Optional accounts and cross-device sync
+
+Guest learning and file transfer work without a backend. On a configured deployment choose **Sync → Create account** and save the private sign-in key in a password manager. Anyone with the key can access and change this account. No email is collected and a lost key cannot be recovered. If you lose access, you can still export local progress and start a new account. Sign in with a working key to replace it and invalidate the old one.
+
+**Sync now** explicitly combines this browser's progress with the account. Use it again on the other device. Closing the dialog signs you out. Progress remains on the device, so avoid syncing on shared computers. Code, uploaded data, tutor text, theme preferences and the sign-in key are excluded from backups and sync.
+
+### MySQL deployment
+
+1. Use a dedicated MySQL 8.0.19+ database with TLS. Apply [db/schema.sql](db/schema.sql) once to an empty schema using a migration account. Give the runtime user SELECT, INSERT and UPDATE on the six DataSteps tables and DELETE only on `ds_quota`. Keep preview and production databases separate.
+2. Set these server-only Vercel variables for the intended environment. Never use `NEXT_PUBLIC_` or check secret values into Git.
+
+| Name | Value |
+| --- | --- |
+| `ACCOUNT_ORIGIN` | Exact HTTPS origin, without a trailing slash, for example `https://datasteps-learn.vercel.app` |
+| `ACCOUNT_MYSQL_URL` | `mysql://USER:PASSWORD@HOST:3306/DATABASE` with URL-encoded credentials and the database's TLS hostname |
+| `ACCOUNT_MYSQL_CA` | Optional PEM certificate chain for a private CA |
+| `ACCOUNT_RATE_SECRET` | Independent random secret of at least 32 characters |
+
+3. Redeploy the repository root with Vercel. `GET /api/account` reports configuration availability. Check database access by creating a test account and syncing twice from separate browsers. For a local integration test, supply `DS_TEST_MYSQL` as a mysql2 connection options JSON string for a disposable schema with the tables already created. Run `node --test tests/mysql.integration.mjs`. It inserts test accounts, achievements, attempts and rate buckets. Do not run it on learner data.
+
+See the [dashboard architecture](docs/architecture.md#learning-dashboard-and-accounts) for merge rules and account limits.
+
 ## Database and AI configuration
 
 SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no database credentials, migrations, external SQL endpoints or AI keys to configure. A worker accepts one read-only SELECT or WITH statement, up to 12,000 characters, 24 columns and 100 rows. The SQLite allocator is limited to 24 MiB. The execution budget is three seconds after loading. Stop terminates the worker and the next query starts a fresh one.
 
 **SQLite & MySQL** explains dialect differences for the current lesson. The MySQL 8 practice snippets execute on SQLite here. For example, the full-join lesson uses a left join plus unmatched orders with UNION ALL for MySQL. See the [SQLite SELECT reference](https://www.sqlite.org/lang_select.html), [MySQL join syntax](https://dev.mysql.com/doc/refman/8.4/en/join.html) and [MySQL window functions](https://dev.mysql.com/doc/refman/8.4/en/window-functions.html).
 
-Guest progress stays in the browser. Account sync is planned for Phase 6. Local help needs no credentials, Redis instance or database. Static servers can serve the entire course and local tutor from `out/`.
+Guest progress stays in the browser. Local help needs no credentials, Redis instance or database. Static servers can serve the entire course, dashboard and local tutor from `out/`.
 
 Online answers are optional and may incur provider charges. Deploy the repository root on Vercel so the [function](api/tutor.mjs) is deployed alongside the static export. Set these **server-only** variables in the intended Vercel environment, then redeploy. Never use a `NEXT_PUBLIC_` prefix or commit secret values.
 

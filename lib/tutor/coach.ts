@@ -421,7 +421,12 @@ export function reply(
     }
   const a = bank[one.id],
     b = bank[two.id]
-  if (two.score > 3.3 && /versus|\bvs\b|difference|compare|between/.test(input))
+  if (
+    two.score > 3.3 &&
+    (/versus|\bvs\b|difference|compare|between/.test(input) ||
+      (/\band\b/.test(input) &&
+        [a, b].every((item) => input.includes(item.title.toLowerCase()))))
+  )
     return {
       title: a.title + ' and ' + b.title,
       note: a.title + ' — ' + a.idea + '\n\n' + b.title + ' — ' + b.idea,

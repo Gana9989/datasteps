@@ -18,8 +18,29 @@ export function loadProgress(id: string, total: number): Progress {
   } catch {}
   return emptyProgress
 }
+export function openProgress(id: string, total: number): Progress {
+  const saved = loadProgress(id, total)
+  const review = Number(new URLSearchParams(location.search).get('review'))
+  if (
+    location.hash.slice(1) !== id.split(':').pop() ||
+    !Number.isInteger(review) ||
+    review < 1 ||
+    review > total
+  )
+    return saved
+  return { ...saved, step: review }
+}
 export function saveProgress(id: string, p: Progress) {
   try {
-    localStorage.setItem(key(id), JSON.stringify(p))
+    const previous = loadProgress(id, Number.MAX_SAFE_INTEGER)
+    localStorage.setItem(
+      key(id),
+      JSON.stringify({
+        ...p,
+        at: Date.now(),
+        complete: p.complete || previous.complete,
+        visited: [...new Set([...previous.visited, ...p.visited])],
+      }),
+    )
   } catch {}
 }

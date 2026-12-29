@@ -1,3 +1,4 @@
+import { Track } from './dashboard/Tracking'
 import type { MLSpec } from '@/lib/ml/types'
 import { useContext, useEffect, useState } from 'react'
 import { ReportIssue } from './tutor/Tutor'
@@ -37,6 +38,7 @@ export default function NumericExercise({
   }, [cases, pending, cancel])
   const output =
     !pending && attempt?.cases === cases ? attempt.response : undefined
+  const track = useContext(Track)
   const report = useContext(ReportIssue)
   useEffect(() => {
     report(output?.error || (output?.passed === false ? output.log : ''))
@@ -62,6 +64,8 @@ export default function NumericExercise({
     }
     python.run(code, spec, (response) => {
       setAttempt({ cases, response })
+      if (!response.error || /^Line \d+/.test(response.error))
+        track(!!response.passed)
       if (response.passed) pass()
     })
   }

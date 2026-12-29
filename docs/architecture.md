@@ -78,6 +78,22 @@ The local coach in `lib/tutor/` matches questions to lesson terms and common lea
 
 The tests in `tests/tutor.test.mjs` exercise local behavior and service boundaries with simulated providers. A static-only deployment has no function. It uses local help. See the [configuration guide](../README.md#database-and-ai-configuration) for deployment checks.
 
+## Learning dashboard and accounts
+
+The static `/dashboard/` route reads only the small manifest and saved data. The asset script builds `content/dashboard.json` from the course order, lesson JSON and project tasks. It uses the existing unprefixed course IDs and the `sql:`, `statistics:`, `ml:` and `project:` namespaces. The dashboard needs no Python, SQLite, editor or user CSV.
+
+### Guest storage and merging
+
+The dashboard reads existing `datasteps:v1:*` lesson entries and `datasteps:study:v1` in place. The UI leaves missing timestamps unknown. The newer `datasteps:goal:v1` and `datasteps:attempts:v1` entries record a timestamped goal and a list of UUIDs, scores, lesson IDs, task indices and local days. A challenge contributes once per day to the daily goal, even when run more than once. The streak can end yesterday while today's practice is still open. Practice mode excludes writes. Badges use recorded study data.
+
+For backups and sync, the shared [schema](../lib/dashboard/model.mjs) rejects unknown fields, unknown lessons, invalid indices and duplicate attempt IDs. A merge unions visited steps and completed items, derives missing combined checkpoints for multipart lessons, preserves the latest goal and step position, and prefers a solved daily plan to an unsolved plan on the same day. Review records use the latest review day and activity time. Browser restores save a prior snapshot in `datasteps:before-merge:v1` and roll back writes on storage failure. The merge rejects a result above 5,000 distinct attempts. Export periodic copies for longer histories.
+
+### Optional account service
+
+The separate Vercel function uses private accounts with a random 32-byte access key. MySQL stores a digest and opaque account ID. The active key stays in the sync dialog's memory, and closing it ends access. The API accepts same-origin HTTPS JSON POSTs with a 1 MiB body limit and bearer authorization for existing accounts. It limits account creation to six per IP per hour and other POSTs to 30 per IP per minute. It stores HMAC-derived quota buckets with expiry. This design follows the [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) on encrypted transport and keeping credentials out of URLs.
+
+The [MySQL schema](../db/schema.sql) relates users and lessons through progress and attempts. The server updates the goal, daily plan, lesson checkpoints and earned badges in one transaction. An account row lock serializes concurrent merges, and a composite primary key prevents duplicate attempts. Only the authenticated account can sync its own records. Learning data is self-reported and suitable for personal study. This is not a gradebook. [Setup and integration tests](../README.md#mysql-deployment) are independent of online tutor settings.
+
 ## Incremental plan
 
 | Phase | Scope | Verification before release |
@@ -90,4 +106,4 @@ The tests in `tests/tutor.test.mjs` exercise local behavior and service boundari
 | 6 | Add a guest dashboard, export and import, then optional authenticated sync through a separate API backed by MySQL. Model users, lessons, progress, attempts and achievements with stable IDs. | Check offline use, legacy migrations, conflict resolution, access control and account recovery. |
 | 7 | Refine panel resizing, navigation, keyboard and touch interactions, loading budgets and release checks. | Exercise all routes on multiple viewport sizes, check reduced motion and verify the branch deployment before promotion. |
 
-Future services require independent deployment and authorization. Guest learning must continue to work from the static export. A future import should retain the original local copy, merge completed lessons monotonically and deduplicate attempts by ID. Keep learner code on device unless the learner opts to share a specific excerpt with the tutor.
+Guest learning continues to work from the static export. Keep learner code on device unless the learner opts to share a specific excerpt with the tutor.
