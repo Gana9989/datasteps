@@ -149,6 +149,22 @@ test('Profiles, numeric sorting, combined filters, empty views and pages', () =>
   assert.equal(last.page, 8)
   assert.equal(last.rows.at(-1).id, 72)
 })
+test('Chart captions use the filtered counts for rows, groups and complete pairs', () => {
+  const classroom = csv.parseCsv(read('tests/fixtures/classroom.csv'))
+  const caption = (column, op, value, kind = 'count', x = 'group') =>
+    analyze(classroom, {
+      ...base,
+      filters: [{ column, op, value }],
+      chart: { kind, x, y: 'mark' },
+    }).plot.caption
+  assert.equal(caption('mark', 'missing', ''), '2 rows across 1 group')
+  assert.equal(caption('name', 'equals', 'Ava'), '1 row across 1 group')
+  assert.equal(caption('mark', 'present', ''), '4 rows across 2 groups')
+  assert.match(
+    caption('hours', 'lte', '3', 'scatter', 'hours'),
+    /1 of 1 pair · 1 incomplete row omitted$/,
+  )
+})
 test('Chart counts, sums, means, bin edges, complete pairs and display caps', () => {
   assert.deepEqual(simple(chart('count').bars.map((b) => b.value)), [2, 2, 1])
   assert.deepEqual(simple(chart('sum').bars.map((b) => b.value)), [16, 4])

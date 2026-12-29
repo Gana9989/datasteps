@@ -67,6 +67,7 @@ function matches(f: Filter, v: Cell) {
   return f.op === 'equals' ? s === test : s.includes(test)
 }
 const label = (n: number) => String(+n.toPrecision(5))
+const quantity = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 function plot(rows: Row[], profiles: Profile[], requested?: ChartSpec): Plot {
   const numeric = profiles.filter((p) => p.numeric)
   const names = profiles.map((p) => p.name)
@@ -103,7 +104,7 @@ function plot(rows: Row[], profiles: Profile[], requested?: ChartSpec): Plot {
     (r) => r.cells[ix] !== null && (!pairs || r.cells[iy] !== null),
   )
   const skipped = rows.length - valid.length
-  const note = skipped ? ' · ' + skipped + ' incomplete omitted' : ''
+  const note = skipped ? ` · ${quantity(skipped, 'incomplete row')} omitted` : ''
   if (kind === 'scatter') {
     result.title = y + ' vs ' + x
     const n = Math.min(500, valid.length)
@@ -115,16 +116,7 @@ function plot(rows: Row[], profiles: Profile[], requested?: ChartSpec): Plot {
         row: row.id,
       })
     }
-    result.caption =
-      x +
-      ' →   /   ' +
-      y +
-      ' ↑   ·   ' +
-      n +
-      ' of ' +
-      valid.length +
-      ' pairs' +
-      note
+    result.caption = `${x} →   /   ${y} ↑   ·   ${n} of ${quantity(valid.length, 'pair')}${note}`
   } else if (kind === 'histogram') {
     result.title = 'Distribution of ' + x
     const { min, max } = profiles[ix]
@@ -173,7 +165,7 @@ function plot(rows: Row[], profiles: Profile[], requested?: ChartSpec): Plot {
     result.caption =
       (sorted.length > 10
         ? 'Top 10 of ' + sorted.length + ' groups'
-        : valid.length + ' rows across ' + sorted.length + ' groups') + note
+        : `${quantity(valid.length, 'row')} across ${quantity(sorted.length, 'group')}`) + note
   }
   return result
 }
