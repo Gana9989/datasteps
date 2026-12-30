@@ -44,19 +44,24 @@ test('A SQL hint must distinguish filtering from computing an average', async ()
     )
   for (const reply of [
     'Use WHERE to filter specific teams, and HAVING to calculate their averages.',
+    'WHERE filters before grouping to remove low marks, while HAVING filters after grouping to calculate the final average.',
+    'WHERE filters rows before grouping. HAVING filters teams after grouping to compute their averages.',
     'HAVING groups teams by their average before calculating it.',
     'HAVING filters student rows before grouping.',
     'WHERE filters groups after aggregation. HAVING checks the rows.',
   ]) {
     assert.deepEqual(await ask(reply), { source: 'semantic', answer: notes })
   }
-  const correct =
-    'WHERE filters rows before grouping. HAVING filters teams by their average after grouping.'
-  assert.deepEqual(await ask(correct), {
-    source: 'qwen',
-    answer: correct,
-    reference: notes,
-  })
+  for (const correct of [
+    'WHERE filters rows before grouping. HAVING filters teams by their average after grouping.',
+    'Use WHERE to filter individual rows before grouping, and HAVING to filter whole groups after grouping.',
+  ]) {
+    assert.deepEqual(await ask(correct), {
+      source: 'qwen',
+      answer: correct,
+      reference: notes,
+    })
+  }
 })
 test('Mean and median comparisons keep the sample size fixed', async () => {
   const notes = 'Mean and median\n\nIncrease the highest existing mark.'

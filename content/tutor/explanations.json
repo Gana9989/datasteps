@@ -62,7 +62,7 @@
   {
     "title": "WHERE and HAVING",
     "query": "SQL difference WHERE vs HAVING filter rows before grouping or filter a team average after GROUP BY AVG",
-    "body": "WHERE filters individual student rows before grouping. AVG calculates each team’s average. HAVING filters whole teams by their average after grouping. Removing low marks with WHERE would change the average itself.",
+    "body": "WHERE filters individual rows before grouping. HAVING filters groups after grouping. To keep teams above a target average, compare the result of AVG with the target in HAVING.",
     "check": "If you need the average of every student on a team, which filter can you use after averaging?"
   },
   {

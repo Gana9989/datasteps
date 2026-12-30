@@ -14,7 +14,7 @@ test('An explicit comparison wins over the lesson open in the browser', async ()
   const notes = await studyAnswer(input, true)
   assert.match(notes, /^WHERE and HAVING\n/)
   const { user } = tutorPrompt(input, notes)
-  assert.match(user, /AVG calculates/)
+  assert.match(user, /result of AVG/)
   assert.doesNotMatch(user, /Pick two columns|Keep name and math/)
 })
 
