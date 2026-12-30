@@ -31,6 +31,41 @@ test('A generated answer has its own source and consumes a generation slot', asy
   assert.deepEqual(fallback, { answer: reference, source: 'semantic' })
   assert.equal(n, 1)
 })
+test('A SQL hint must distinguish filtering from computing an average', async () => {
+  const notes =
+    'WHERE and HAVING\n\nAVG computes a team average. HAVING filters groups.'
+  const ask = (reply) =>
+    tutorResponse(
+      { ...question, lesson: 'SELECT', question: 'WHERE or HAVING?' },
+      notes,
+      () => true,
+      undefined,
+      async () => reply,
+    )
+  for (const reply of [
+    'Use WHERE to filter specific teams, and HAVING to calculate their averages.',
+    'HAVING groups teams by their average before calculating it.',
+    'HAVING filters student rows before grouping.',
+    'WHERE filters groups after aggregation. HAVING checks the rows.',
+  ]) {
+    assert.deepEqual(await ask(reply), { source: 'semantic', answer: notes })
+  }
+  const correct =
+    'WHERE filters rows before grouping. HAVING filters teams by their average after grouping.'
+  assert.deepEqual(await ask(correct), { source: 'qwen', answer: correct })
+})
+test('Mean and median comparisons keep the sample size fixed', async () => {
+  const notes = 'Mean and median\n\nIncrease the highest existing mark.'
+  const result = await tutorResponse(
+    { ...question, lesson: 'Mean', question: 'What if the top mark doubles?' },
+    notes,
+    () => true,
+    undefined,
+    async () =>
+      'Adding one more student to the bottom never changes the median.',
+  )
+  assert.deepEqual(result, { answer: notes, source: 'semantic' })
+})
 test('Cancelled, irrelevant or malformed answers keep the course reference', async () => {
   for (const [notes, signal] of [
     [reference, AbortSignal.abort()],
