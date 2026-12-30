@@ -1,0 +1,139 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { tutorResponse, cleanReply } from '../lib/tutor/generate.mjs'
+import { handle } from '../api/tutor.mjs'
+const question = {
+  lesson: 'Variables',
+  step: 'Read',
+  goal: 'Understand assignment',
+  question: 'What is a variable?',
+}
+const reference =
+  'Variables\n\nAn assignment gives a value a name.\n\nWhat changes?'
+const hint = 'Think of the name as a label for a value.'
+test('A generated answer has its own source and consumes a generation slot', async () => {
+  let n = 0
+  const answer = await tutorResponse(
+    question,
+    reference,
+    async () => ++n === 1,
+    undefined,
+    async () => hint,
+  )
+  assert.deepEqual(answer, { answer: hint, source: 'qwen' })
+  const fallback = await tutorResponse(
+    question,
+    reference,
+    async () => false,
+    undefined,
+    async () => hint,
+  )
+  assert.deepEqual(fallback, { answer: reference, source: 'semantic' })
+  assert.equal(n, 1)
+})
+test('Cancelled, irrelevant or malformed answers keep the course reference', async () => {
+  for (const [notes, signal] of [
+    [reference, AbortSignal.abort()],
+    ['Clarify your question.', undefined],
+  ]) {
+    let calls = 0
+    const out = await tutorResponse(
+      question,
+      notes,
+      () => ++calls,
+      signal,
+      async () => hint,
+    )
+    assert.equal(out.source, 'semantic')
+    assert.equal(calls, 0)
+  }
+  assert.equal(
+    cleanReply('A number such as 3.5 contributes to the sum. Truncat'),
+    'A number such as 3.5 contributes to the sum.',
+  )
+  assert.equal(cleanReply('<think>unwanted output here.</think>'), '')
+  assert.equal(cleanReply('Incomplete sentence'), '')
+  const out = await tutorResponse(
+    question,
+    reference,
+    async () => true,
+    undefined,
+    async () => '',
+  )
+  assert.equal(out.source, 'semantic')
+})
+test('A simultaneous request receives its own note and never reuses the other prompt', async () => {
+  let release
+  const pause = new Promise((resolve) => {
+    release = resolve
+  })
+  const first = tutorResponse(
+    question,
+    reference,
+    () => true,
+    undefined,
+    async () => {
+      await pause
+      return hint
+    },
+  )
+  try {
+    const other = 'Lists\n\nTry the index.\n\nWhich index?'
+    assert.deepEqual(
+      await tutorResponse(
+        question,
+        other,
+        () => true,
+        undefined,
+        async () => hint,
+      ),
+      { answer: other, source: 'semantic' },
+    )
+  } finally {
+    release()
+  }
+  assert.equal((await first).source, 'qwen')
+})
+test('Qwen requires a fresh review with the correct provider and a shared quota store', async () => {
+  const origin = 'https://example.test'
+  const env = {
+    TUTOR_MODE: 'qwen',
+    TUTOR_ORIGIN: origin,
+    ACCOUNT_STORAGE: 'neon',
+    DATABASE_URL: 'private',
+    TUTOR_RATE_SECRET: 'x'.repeat(36),
+  }
+  const request = (data) =>
+    new Request(
+      origin + '/api/tutor',
+      data
+        ? {
+            method: 'POST',
+            headers: {
+              origin,
+              'content-type': 'application/json',
+              'x-vercel-forwarded-for': '192.0.2.90',
+            },
+            body: JSON.stringify(data),
+          }
+        : {},
+    )
+  assert.deepEqual(await (await handle(request(), env)).json(), {
+    available: true,
+    provider: 'qwen',
+  })
+  assert.deepEqual(
+    await (await handle(request(), { ...env, DATABASE_URL: '' })).json(),
+    { available: false },
+  )
+  for (const payload of [
+    { provider: 'semantic', consent: 'share-once' },
+    { provider: 'qwen' },
+    { provider: 'qwen', consent: 'share-once', file: 'not sent' },
+  ]) {
+    assert.equal(
+      (await handle(request({ ...question, ...payload }), env)).status,
+      400,
+    )
+  }
+})

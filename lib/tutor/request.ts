@@ -34,7 +34,7 @@ export async function hasModel() {
     return false
   }
 }
-export type Provider = 'semantic' | 'openai' | 'gateway'
+export type Provider = 'semantic' | 'openai' | 'gateway' | 'qwen'
 export async function canSend(signal: AbortSignal): Promise<Provider | false> {
   try {
     const r = await fetch('/api/tutor', {
@@ -47,7 +47,8 @@ export async function canSend(signal: AbortSignal): Promise<Provider | false> {
     if (!r.ok) return false
     const { available, provider } = await r.json()
     if (available !== true) return false
-    return provider === 'semantic' ||
+    return provider === 'qwen' ||
+      provider === 'semantic' ||
       provider === 'openai' ||
       provider === 'gateway'
       ? provider
@@ -61,6 +62,7 @@ export async function answer(
   online: boolean,
   signal: AbortSignal,
   provider: Provider = 'openai',
+  onSource?: (source: 'qwen' | 'semantic') => void,
 ) {
   if (!online) {
     const model = browserModel()
@@ -88,7 +90,12 @@ export async function answer(
   })
   if (r.status === 429) throw Error('limit')
   if (!r.ok) throw Error('Unavailable')
-  const text = (await r.json()).answer
+  const { answer: text, source } = await r.json()
   if (typeof text !== 'string' || !text.trim()) throw Error('Empty reply')
+  if (provider === 'qwen') {
+    if (source !== 'semantic' && source !== 'qwen')
+      throw Error('Unknown answer source')
+    onSource?.(source)
+  }
   return text.slice(0, 2200)
 }

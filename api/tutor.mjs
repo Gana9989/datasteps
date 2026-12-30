@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { isIP } from 'node:net'
 import { getVercelOidcToken } from '@vercel/oidc'
-import { cloud, tutorQuota } from '../lib/cloud.mjs'
+import { cloud, count, tutorQuota } from '../lib/cloud.mjs'
 import { instructions, limits, scrub } from '../lib/tutor/privacy.mjs'
 
 const json = (status, data, extra = {}) =>
@@ -125,6 +125,7 @@ export async function handle(req, env, fetcher, now = Date.now()) {
       )
   const enabled = Boolean(
     (provider === 'semantic' ||
+      (provider === 'qwen' && neon) ||
       (provider === 'gateway' && env.VERCEL === '1') ||
       (provider === 'openai' && env.OPENAI_API_KEY)) &&
       quotaReady &&
@@ -167,6 +168,24 @@ export async function handle(req, env, fetcher, now = Date.now()) {
     if (provider === 'semantic') {
       const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
       return json(200, { answer: await studyAnswer(input) })
+    }
+    if (provider === 'qwen') {
+      const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
+      const { tutorResponse } = await import('../lib/tutor/generate.mjs')
+      const reference = await studyAnswer(input, true)
+      const reserve = () =>
+        count(
+          cloud(env),
+          env.TUTOR_RATE_SECRET,
+          'generation',
+          86400000,
+          now,
+          15,
+        )
+      return json(
+        200,
+        await tutorResponse(input, reference, reserve, req.signal),
+      )
     }
     const gateway = provider === 'gateway'
     const result = await post(
