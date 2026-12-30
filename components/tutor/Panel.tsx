@@ -70,7 +70,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
     back.current?.focus()
     back.current?.scrollIntoView({ block: 'start' })
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 4500)
+    const timer = setTimeout(() => controller.abort(), 10000)
     let active = true
     canSend(controller.signal).then((value) => {
       if (active) setAvailability(value)

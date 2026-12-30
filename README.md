@@ -106,7 +106,9 @@ Ask works locally with the lesson material. On compatible browsers, the tutor ca
 
 For online help, type a question in **Ask**, then choose **Review for online AI**. The review names the service and shows what it will receive. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once** applies only to that request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
 
-The production MiniLM tutor uses a neural language model on the server to select a relevant course explanation and a practice question. Its answers come from the course library. Open-ended generation through OpenAI is a separate option.
+The online tutor uses MiniLM to find a course explanation, then Qwen3.5 generates a short hint for your question. Both run on the DataSteps server. The online tutor works for guests and requires no learner account, API key or model download. Check generated hints against the lesson because a small model can make mistakes.
+
+The site reserves up to 15 generation attempts per UTC day across all learners to stay within the shared hosting budget. A busy instance, a timeout, an oversized prompt or an exhausted generation allowance returns a labeled course explanation. The broader limits are five online requests per minute per IP and 200 per UTC day for the site. Local help is always available.
 
 ## Personalized learning dashboard
 
@@ -127,10 +129,10 @@ Guest learning and file transfer work without a backend. On a configured deploym
 
 1. Connect a dedicated Neon PostgreSQL database to the Vercel production environment. The integration provides `DATABASE_URL`. Keep previews separate.
 2. From the linked project, run `vercel env run -e production -- node scripts/setup-neon.mjs --create` once on an empty database. On later catalog updates, run the command without `--create` to update the lesson records. The [schema](db/postgres.sql) and the catalog are applied together.
-3. Set server-only `ACCOUNT_STORAGE=neon`, `TUTOR_MODE=semantic` and both `ACCOUNT_ORIGIN` and `TUTOR_ORIGIN` to the exact public HTTPS origin without a trailing slash. Set independent secret values with at least 32 random bytes each for `ACCOUNT_RATE_SECRET` and `TUTOR_RATE_SECRET`. Do not expose credentials to client code or save them in Git.
+3. Set server-only `ACCOUNT_STORAGE=neon`, `TUTOR_MODE=qwen` and both `ACCOUNT_ORIGIN` and `TUTOR_ORIGIN` to the exact public HTTPS origin without a trailing slash. Set independent secret values with at least 32 random bytes each for `ACCOUNT_RATE_SECRET` and `TUTOR_RATE_SECRET`. Do not expose credentials to client code or save them in Git.
 4. Deploy the repository root. Check both API availability endpoints on the configured origin, then test a real question and an account sync. Use a test account and avoid sending private information. `DS_TEST_NEON=1` enables `node --test tests/neon.integration.mjs` with a test database. This writes synthetic accounts, progress and quota counters.
 
-The build prepares the MiniLM assets in the ignored `.tutor` folder. To rebuild or test them separately run `node scripts/tutor-index.mjs` followed by `node --test tests/semantic.integration.mjs`. The first build needs network access to obtain the pinned model. The tutor function reads these assets server-side. The browser never downloads the model. The model can match similar questions to the wrong topic, so check its suggestion against the lesson.
+The build prepares MiniLM in the ignored `.tutor` folder. To test it separately run `node scripts/tutor-index.mjs` followed by `node --test tests/semantic.integration.mjs`. For generation, enable Fluid compute with [large functions](https://vercel.com/changelog/vercel-functions-can-now-be-up-to-5-gb-in-package-size) and set `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` and `NODE_LLAMA_CPP_SKIP_DOWNLOAD=true`. The build uses the CPU binary distributed through npm. It fetches and verifies [Unsloth’s Q4_K_M conversion](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF) of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). With `TUTOR_MODE=qwen`, the production build tests real generation before deployment. Set `TUTOR_MODE=semantic` and redeploy for a smaller retrieval-only build.
 
 ### Alternative MySQL deployment
 
@@ -156,7 +158,7 @@ SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no dat
 
 Guest progress stays in the browser. Local help needs no credentials, Redis instance or database. Static servers can serve the entire course, dashboard and local tutor from `out/`.
 
-For generation, set `TUTOR_MODE=gateway` only after verifying Vercel AI Gateway access to `openai/gpt-4.1-mini` and reviewing the team's spending limits. This uses the function's Vercel identity. Alternatively set `TUTOR_MODE=openai` with a direct OpenAI key. Both options may incur provider charges. Neon supplies the request limits when `ACCOUNT_STORAGE=neon`. Other deployments use Upstash.
+For optional OpenAI generation, set `TUTOR_MODE=gateway` only after verifying Vercel AI Gateway access to `openai/gpt-4.1-mini` and reviewing the team's spending limits. This uses the function's Vercel identity. Alternatively set `TUTOR_MODE=openai` with a direct OpenAI key. Both options may incur provider charges. Neon supplies the request limits when `ACCOUNT_STORAGE=neon`. Other deployments use Upstash.
 
 Deploy the repository root on Vercel so the [function](api/tutor.mjs) is deployed alongside the static export. The following settings apply to direct OpenAI with Upstash. Never use a `NEXT_PUBLIC_` prefix or commit secret values.
 

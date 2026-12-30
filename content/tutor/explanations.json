@@ -20,7 +20,7 @@
   {
     "title": "Mean and median",
     "query": "Why use median instead of average? skewed marks extreme values outliers",
-    "body": "Consider marks of 60, 65 and 70. Both the mean and median are 65. Change 70 to 100 and the mean rises to 75, while the middle value stays 65. Use the median to describe a typical score when a few extremes pull the average away from the center.",
+    "body": "The mean divides the sum of all marks by the number of students, so an unusually high mark pulls it upward. The median depends on the middle position after sorting. Increasing the highest mark leaves the median unchanged if the middle marks stay the same.",
     "check": "If you change only the highest mark, which measure stays fixed?"
   },
   {
