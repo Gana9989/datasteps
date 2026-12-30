@@ -22,7 +22,13 @@ import {
   reply,
   clean,
 } from '@/lib/tutor/coach'
-import { answer, canSend, hasModel, prepare } from '@/lib/tutor/request'
+import {
+  answer,
+  canSend,
+  hasModel,
+  prepare,
+  type Provider,
+} from '@/lib/tutor/request'
 
 type Tab = Help | 'Ask'
 const labels = {
@@ -39,7 +45,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
   const [text, setText] = useState('')
   const [device, setDevice] = useState(false)
   const [review, setReview] = useState(false)
-  const [availability, setAvailability] = useState<boolean>()
+  const [availability, setAvailability] = useState<Provider | false>()
   const [withCode, includeCode] = useState(false)
   const [withError, includeError] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -105,10 +111,21 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
     includeCode(false)
     includeError(false)
     try {
-      const result = await answer(outbound, online, active.signal)
+      const result = await answer(
+        outbound,
+        online,
+        active.signal,
+        availability || undefined,
+      )
       if (job.current === active && !active.signal.aborted) {
         setRemote(result)
-        setSource(online ? 'Online AI' : 'On-device AI')
+        setSource(
+          online
+            ? availability === 'semantic'
+              ? 'Online AI · MiniLM'
+              : 'Online AI · OpenAI'
+            : 'On-device AI',
+        )
       }
     } catch (e) {
       if (job.current === active)
@@ -136,15 +153,18 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
         <div className="t-muted" role="status">
           {availability === undefined
             ? 'Checking availability without your message…'
-            : availability
-              ? 'OpenAI may retain content for abuse monitoring. Your files and progress stay on this device.'
-              : 'Online AI is unavailable here. No message was sent. You can keep using local help.'}
+            : availability === 'semantic'
+              ? 'DataSteps runs MiniLM on Vercel to match your question to a course explanation and a practice question.'
+              : availability
+                ? (availability === 'gateway'
+                    ? 'Vercel AI Gateway sends this request to OpenAI. '
+                    : '') + 'OpenAI may retain content for abuse monitoring.'
+                : 'Online AI is unavailable here. No message was sent. You can keep using local help.'}
         </div>
 
         <p>
-          Only the fields below will go through DataSteps to OpenAI for one
-          reply. Remove private details first. The filter can miss sensitive
-          information.
+          Only the fields below are shared for this reply. Remove private
+          details first. Your CSV files and progress stay on this device.
         </p>
         {c.code?.trim() && (
           <label className="t-check">
@@ -181,17 +201,18 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
           onClick={() => submit(true)}
         >
           <Send size={15} />
-          Send once to OpenAI
+          {availability === 'semantic'
+            ? 'Send once to DataSteps'
+            : availability
+              ? 'Send once to OpenAI'
+              : 'Send once'}
         </button>
       </div>
     )
   return (
     <div className="t-stack">
       <h3>Ask about your lesson</h3>
-      <p>
-        Search the course on this device. Try a topic name, an error or a line
-        number.
-      </p>
+      <p>Ask locally or review what to share with the online tutor.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -223,6 +244,22 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
           <MessagesSquare size={16} />
           Ask locally
         </button>
+        {!text && (
+          <button
+            type="button"
+            className="t-option"
+            disabled={!question.trim() || busy}
+            onClick={() => {
+              ask(question)
+              setAvailability(undefined)
+              setReview(true)
+            }}
+          >
+            <LockKeyhole size={15} />
+            Review for online AI
+            <ChevronRight size={16} />
+          </button>
+        )}
       </form>
       {notice && <p role="status">{notice}</p>}
       {busy ? (

@@ -1,5 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { isIP } from 'node:net'
+import { getVercelOidcToken } from '@vercel/oidc'
+import { cloud, tutorQuota } from '../lib/cloud.mjs'
 import { instructions, limits, scrub } from '../lib/tutor/privacy.mjs'
 
 const json = (status, data, extra = {}) =>
@@ -16,7 +18,7 @@ const invalid = () =>
   json(400, { error: 'Check the selected message and consent.' })
 const maxBytes = 10000
 
-async function parseRequest(req) {
+async function parseRequest(req, provider) {
   if (Number(req.headers.get('content-length')) > maxBytes || !req.body) return
   const reader = req.body.getReader(),
     decoder = new TextDecoder('utf-8', { fatal: true })
@@ -36,8 +38,9 @@ async function parseRequest(req) {
     const data = JSON.parse(text + decoder.decode())
     if (
       data?.consent !== 'share-once' ||
+      (data.provider ?? 'openai') !== provider ||
       Object.keys(data).some(
-        (k) => k !== 'consent' && !Object.hasOwn(limits, k),
+        (k) => k !== 'consent' && k !== 'provider' && !Object.hasOwn(limits, k),
       )
     )
       return
@@ -112,17 +115,28 @@ async function allowed(ip, env, fetcher, now) {
 
 export async function handle(req, env, fetcher, now = Date.now()) {
   const origin = new URL(req.url).origin
+  const provider = env.TUTOR_MODE ?? 'openai'
+  const neon = env.ACCOUNT_STORAGE === 'neon'
+  const quotaReady = neon
+    ? !!env.DATABASE_URL
+    : env.UPSTASH_REDIS_REST_TOKEN &&
+      /^https:\/\/[a-z0-9-]+\.upstash\.io$/i.test(
+        env.UPSTASH_REDIS_REST_URL ?? '',
+      )
   const enabled = Boolean(
-    env.OPENAI_API_KEY &&
-    env.UPSTASH_REDIS_REST_TOKEN &&
-    env.TUTOR_RATE_SECRET?.length >= 32 &&
-    /^https:\/\/[a-z0-9-]+\.upstash\.io$/i.test(
-      env.UPSTASH_REDIS_REST_URL ?? '',
-    ) &&
-    origin === env.TUTOR_ORIGIN &&
-    origin.startsWith('https://'),
+    (provider === 'semantic' ||
+      (provider === 'gateway' && env.VERCEL === '1') ||
+      (provider === 'openai' && env.OPENAI_API_KEY)) &&
+      quotaReady &&
+      env.TUTOR_RATE_SECRET?.length >= 32 &&
+      origin === env.TUTOR_ORIGIN &&
+      origin.startsWith('https://'),
   )
-  if (req.method === 'GET') return json(200, { available: enabled })
+  if (req.method === 'GET')
+    return json(
+      200,
+      enabled ? { available: true, provider } : { available: false },
+    )
   if (req.method !== 'POST')
     return json(405, { error: 'Unsupported method.' }, { Allow: 'GET, POST' })
   if (
@@ -138,22 +152,31 @@ export async function handle(req, env, fetcher, now = Date.now()) {
   if (!enabled) return unavailable()
   const ip = req.headers.get('x-vercel-forwarded-for')
   if (!ip || !isIP(ip)) return unavailable()
-  const input = await parseRequest(req)
+  const input = await parseRequest(req, provider)
   if (!input) return invalid()
   try {
-    const retry = await allowed(ip, env, fetcher, now)
+    const retry = neon
+      ? await tutorQuota(cloud(env), env.TUTOR_RATE_SECRET, ip, now)
+      : await allowed(ip, env, fetcher, now)
     if (retry)
       return json(
         429,
         { error: 'Request limit reached.' },
         { 'Retry-After': String(retry) },
       )
+    if (provider === 'semantic') {
+      const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
+      return json(200, { answer: await studyAnswer(input) })
+    }
+    const gateway = provider === 'gateway'
     const result = await post(
       fetcher,
-      'https://api.openai.com/v1/responses',
-      env.OPENAI_API_KEY,
+      gateway
+        ? 'https://ai-gateway.vercel.sh/v1/responses'
+        : 'https://api.openai.com/v1/responses',
+      gateway ? await getVercelOidcToken() : env.OPENAI_API_KEY,
       {
-        model: 'gpt-4.1-mini',
+        model: gateway ? 'openai/gpt-4.1-mini' : 'gpt-4.1-mini',
         store: false,
         max_output_tokens: 360,
         instructions,

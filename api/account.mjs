@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import { isIP } from 'node:net'
-import { database, allow, sync } from '../lib/dashboard/database.mjs'
+import { database, mysqlAccounts } from '../lib/dashboard/database.mjs'
+import { postgres } from '../lib/dashboard/neon.mjs'
 import { schema } from '../lib/dashboard/model.mjs'
 
 const json = (status, data) =>
@@ -45,10 +46,11 @@ export async function account(
   getPool = () => (pool ??= database(env)),
 ) {
   const origin = new URL(req.url).origin
+  const useNeon = env.ACCOUNT_STORAGE === 'neon'
   const configured =
     origin === env.ACCOUNT_ORIGIN &&
     origin.startsWith('https://') &&
-    !!env.ACCOUNT_MYSQL_URL &&
+    (useNeon ? !!env.DATABASE_URL : !!env.ACCOUNT_MYSQL_URL) &&
     env.ACCOUNT_RATE_SECRET?.length >= 32
   if (req.method === 'GET') return json(200, { available: !!configured })
   if (req.method !== 'POST') return error(405)
@@ -72,16 +74,14 @@ export async function account(
   )
     return error(400)
   try {
-    const db = getPool()
-    if (!(await allow(db, env.ACCOUNT_RATE_SECRET, ip, op === 'create')))
-      return error(429)
+    const db = useNeon
+      ? postgres(env)
+      : mysqlAccounts(getPool(), env.ACCOUNT_RATE_SECRET)
+    if (!(await db.allow(ip, op === 'create'))) return error(429)
     if (op === 'create') {
       const key = 'ds_' + randomBytes(32).toString('base64url'),
         id = randomUUID()
-      await db.execute('INSERT INTO ds_users(id,access_hash) VALUES (?,?)', [
-        id,
-        digest(key),
-      ])
+      await db.create(id, digest(key))
       return json(201, { key, account: id.slice(0, 8) })
     }
     const auth = req.headers.get('authorization') ?? ''
@@ -90,21 +90,14 @@ export async function account(
     if (op === 'sync') {
       const parsed = schema.safeParse(body.data)
       if (!parsed.success) return error(400)
-      const data = await sync(db, hash, parsed.data)
+      const data = await db.sync(hash, parsed.data)
       return data ? json(200, { data }) : error(401)
     }
-    const [[user]] = await db.execute(
-      'SELECT id FROM ds_users WHERE access_hash=?',
-      [hash],
-    )
+    const user = await db.login(hash)
     if (!user) return error(401)
     if (op === 'rotate') {
       const key = 'ds_' + randomBytes(32).toString('base64url')
-      const [result] = await db.execute(
-        'UPDATE ds_users SET access_hash=? WHERE id=? AND access_hash=?',
-        [digest(key), user.id, hash],
-      )
-      return result.affectedRows
+      return (await db.rotate(user.id, hash, digest(key)))
         ? json(200, { key, account: user.id.slice(0, 8) })
         : error(401)
     }

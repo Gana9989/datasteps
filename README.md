@@ -104,7 +104,9 @@ Open the sparkle button beside search in any of the six workspaces. Use the thre
 
 Ask works locally with the lesson material. On compatible browsers, the tutor can also use an already available [on-device model](https://developer.chrome.com/docs/ai/prompt-api). It never starts a model download. Check generated explanations against the lesson and run your code to verify them.
 
-To use online help, first review the question and topic. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once to OpenAI** applies only to the displayed request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
+For online help, type a question in **Ask**, then choose **Review for online AI**. The review names the service and shows what it will receive. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once** applies only to that request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
+
+The production MiniLM tutor uses a neural language model on the server to select a relevant course explanation and a practice question. Its answers come from the course library. Open-ended generation through OpenAI is a separate option.
 
 ## Personalized learning dashboard
 
@@ -121,7 +123,16 @@ Guest learning and file transfer work without a backend. On a configured deploym
 
 **Sync now** explicitly combines this browser's progress with the account. Use it again on the other device. Closing the dialog signs you out. Progress remains on the device, so avoid syncing on shared computers. Code, uploaded data, tutor text, theme preferences and the sign-in key are excluded from backups and sync.
 
-### MySQL deployment
+### Production setup with Neon
+
+1. Connect a dedicated Neon PostgreSQL database to the Vercel production environment. The integration provides `DATABASE_URL`. Keep previews separate.
+2. From the linked project, run `vercel env run -e production -- node scripts/setup-neon.mjs --create` once on an empty database. On later catalog updates, run the command without `--create` to update the lesson records. The [schema](db/postgres.sql) and the catalog are applied together.
+3. Set server-only `ACCOUNT_STORAGE=neon`, `TUTOR_MODE=semantic` and both `ACCOUNT_ORIGIN` and `TUTOR_ORIGIN` to the exact public HTTPS origin without a trailing slash. Set independent secret values with at least 32 random bytes each for `ACCOUNT_RATE_SECRET` and `TUTOR_RATE_SECRET`. Do not expose credentials to client code or save them in Git.
+4. Deploy the repository root. Check both API availability endpoints on the configured origin, then test a real question and an account sync. Use a test account and avoid sending private information. `DS_TEST_NEON=1` enables `node --test tests/neon.integration.mjs` with a test database. This writes synthetic accounts, progress and quota counters.
+
+The build prepares the MiniLM assets in the ignored `.tutor` folder. To rebuild or test them separately run `node scripts/tutor-index.mjs` followed by `node --test tests/semantic.integration.mjs`. The first build needs network access to obtain the pinned model. The tutor function reads these assets server-side. The browser never downloads the model. The model can match similar questions to the wrong topic, so check its suggestion against the lesson.
+
+### Alternative MySQL deployment
 
 1. Use a dedicated MySQL 8.0.19+ database with TLS. Apply [db/schema.sql](db/schema.sql) once to an empty schema using a migration account. Give the runtime user SELECT, INSERT and UPDATE on the six DataSteps tables and DELETE only on `ds_quota`. Keep preview and production databases separate.
 2. Set these server-only Vercel variables for the intended environment. Never use `NEXT_PUBLIC_` or check secret values into Git.
@@ -145,7 +156,9 @@ SQLite runs locally through sql.js WebAssembly in a Web Worker. There are no dat
 
 Guest progress stays in the browser. Local help needs no credentials, Redis instance or database. Static servers can serve the entire course, dashboard and local tutor from `out/`.
 
-Online answers are optional and may incur provider charges. Deploy the repository root on Vercel so the [function](api/tutor.mjs) is deployed alongside the static export. Set these **server-only** variables in the intended Vercel environment, then redeploy. Never use a `NEXT_PUBLIC_` prefix or commit secret values.
+For generation, set `TUTOR_MODE=gateway` only after verifying Vercel AI Gateway access to `openai/gpt-4.1-mini` and reviewing the team's spending limits. This uses the function's Vercel identity. Alternatively set `TUTOR_MODE=openai` with a direct OpenAI key. Both options may incur provider charges. Neon supplies the request limits when `ACCOUNT_STORAGE=neon`. Other deployments use Upstash.
+
+Deploy the repository root on Vercel so the [function](api/tutor.mjs) is deployed alongside the static export. The following settings apply to direct OpenAI with Upstash. Never use a `NEXT_PUBLIC_` prefix or commit secret values.
 
 | Variable | Value |
 | --- | --- |

@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Broadcasting",
+    "query": "Why do array dimensions need to match? Which shapes are compatible? What does NumPy do when the sizes are different?",
+    "body": "An element needs a partner to add to. NumPy compares dimensions from right to left. Equal sizes pair up directly. A size of 1 lets the same value pair with every entry on that axis. With sizes 2 and 3 there is no single value to reuse, so the operation stops.",
+    "check": "For a grid of 3 students and 2 subjects, would a row of 2 bonuses or 3 bonuses line up with the subjects?"
+  },
+  {
+    "title": "Variables",
+    "query": "What is a variable? How do I name a value in Python and use it later?",
+    "body": "A variable is a name you can use to find a value again. When you write score = 80, Python associates score with 80. A later expression like score + 5 reads that value. The original score stays the same unless you assign a new value to it.",
+    "check": "After bonus = 4 and total = score + bonus, what value would you expect score to hold?"
+  },
+  {
+    "title": "Data Explorer",
+    "query": "Why are some marks missing from the average? Why does the graph omit incomplete rows?",
+    "body": "The average uses only rows with a number in the selected column. The chart also needs the grouping value. A student with a blank mark can still appear in the table while being left out of the average.",
+    "check": "If you filter to missing marks, how many rows should remain?"
+  },
+  {
+    "title": "Mean and median",
+    "query": "Why use median instead of average? skewed marks extreme values outliers",
+    "body": "Consider marks of 60, 65 and 70. Both the mean and median are 65. Change 70 to 100 and the mean rises to 75, while the middle value stays 65. Use the median to describe a typical score when a few extremes pull the average away from the center.",
+    "check": "If you change only the highest mark, which measure stays fixed?"
+  },
+  {
+    "title": "Variables",
+    "query": "How does assignment differ from comparing two values? single equals double equals Python",
+    "body": "With score = 80, Python remembers the number under a name. With score == 80, it checks the value and returns True or False. A comparison leaves score unchanged.",
+    "check": "Which one would you put inside an if statement?"
+  },
+  {
+    "title": "Indexing",
+    "query": "Why start at zero? list item index first second IndexError out of range",
+    "body": "A position counts how many places you move from the start. For [80, 65, 92], position 0 means stay on 80 and position 2 means move twice to 92. Moving three times goes past the list.",
+    "check": "If a list contains five marks, how many moves take you to its last one?"
+  },
+  {
+    "title": "Slicing",
+    "query": "Why is the end excluded in a slice? stop start off by one indexes",
+    "body": "Think of slice boundaries as gaps between marks. In [80, 65, 92], the slice [0:2] stops in the gap before 92. This makes the length equal to stop minus start for an ordinary forward slice within bounds.",
+    "check": "If you join the pieces [:2] and [2:], which mark appears twice, if any?"
+  },
+  {
+    "title": "Broadcasting",
+    "query": "NumPy shape mismatch ValueError operands could not be broadcast dimensions align bonus per student versus per subject",
+    "body": "Align the shapes at the right edge. A (2, 3) marks array can add a (3,) row of subject bonuses, because the last dimensions match. For one bonus per student, a (2, 1) column stretches across each student’s three subjects.",
+    "check": "Which dimension would clash if you supplied a flat (2,) array?"
+  },
+  {
+    "title": "Missing values",
+    "query": "pandas missing marks blanks NaN should I fill zero drop missing data",
+    "body": "A blank can mean the student was absent. A zero means they took the test and earned no points. For 80, blank and 60, skipping the blank gives 70. Filling it with zero makes the average about 46.7.",
+    "check": "What does a blank represent in your dataset?"
+  },
+  {
+    "title": "WHERE and HAVING",
+    "query": "SQL difference filter rows before after grouping group by",
+    "body": "WHERE checks each student before a group is formed. HAVING checks the group result, such as a team’s average. Removing low marks before averaging changes the average itself.",
+    "check": "If you need the average of every student on a team, which filter can you use after averaging?"
+  },
+  {
+    "title": "LEFT JOIN",
+    "query": "SQL missing rows after join left versus inner duplicate rows",
+    "body": "An inner join needs a match on both sides. A left join keeps each student even if their exam is missing. Two matching exams still produce two rows for that student.",
+    "check": "Which table should go on the left if you need every student?"
+  },
+  {
+    "title": "Data Explorer",
+    "query": "CSV why is my average wrong missing rows column text non numeric outliers filters",
+    "body": "Start with the row count, then check the selected column’s type and missing count. A numeric mean skips missing marks. A filter narrows the rows before the calculation.",
+    "check": "Clear one filter. Did the number of present marks change?"
+  },
+  {
+    "title": "Scatter plot",
+    "query": "Which chart to see relationship between study hours and score numeric axes points",
+    "body": "Place hours on the horizontal axis and marks on the vertical axis. Each student contributes one dot. If the dots rise from left to right, students who studied longer tended to score higher in this sample.",
+    "check": "Can you find two students with similar study hours but different marks?"
+  },
+  {
+    "title": "Correlation",
+    "query": "Does correlation imply causation? cause effect confounders study time marks",
+    "body": "Study time and exam marks might rise together because students with more support have both extra study time and tutoring. The pattern alone cannot separate those explanations.",
+    "check": "What else would you measure before saying study time caused the change?"
+  },
+  {
+    "title": "Overfitting",
+    "query": "Why is training accuracy high and testing accuracy low? generalization validation",
+    "body": "A deep tree can memorize unusual students in the training set. Hold out some students before fitting, then compare error on the two sets. A big gap can mean the model learned details that do not carry over.",
+    "check": "What happens to the gap if you limit the tree depth?"
+  },
+  {
+    "title": "Linear regression",
+    "query": "What is slope and intercept in predicted marks regression line?",
+    "body": "For a line that starts at 50 and rises by 4 marks per hour, the intercept is 50 and the slope is 4. Going from two to three hours adds four predicted marks. These are estimates, and students with the same hours can have different results.",
+    "check": "What change would you expect for half an hour more?"
+  },
+  {
+    "title": "Python names",
+    "query": "NameError variable not defined spelling case sensitive",
+    "body": "Python looks up names exactly as you typed them. If a line defines marks, the name Marks refers to something else. Start at the error line, then look above it for the first assignment to that exact name.",
+    "check": "Does the assignment run before you read the value?"
+  },
+  {
+    "title": "Lists",
+    "query": "Why did the original list change when I changed a copy? alias assignment",
+    "body": "Giving the same list a second name keeps both names attached to the same list. Editing one item through either name changes what both names show. For a flat list of marks, a shallow copy gives you a separate list.",
+    "check": "If you edit the first mark, does the original list still show the old score?"
+  }
+]

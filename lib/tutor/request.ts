@@ -34,7 +34,8 @@ export async function hasModel() {
     return false
   }
 }
-export async function canSend(signal: AbortSignal) {
+export type Provider = 'semantic' | 'openai' | 'gateway'
+export async function canSend(signal: AbortSignal): Promise<Provider | false> {
   try {
     const r = await fetch('/api/tutor', {
       signal,
@@ -43,7 +44,14 @@ export async function canSend(signal: AbortSignal) {
       referrerPolicy: 'no-referrer',
       credentials: 'omit',
     })
-    return r.ok && (await r.json()).available === true
+    if (!r.ok) return false
+    const { available, provider } = await r.json()
+    if (available !== true) return false
+    return provider === 'semantic' ||
+      provider === 'openai' ||
+      provider === 'gateway'
+      ? provider
+      : false
   } catch {
     return false
   }
@@ -52,6 +60,7 @@ export async function answer(
   message: Message,
   online: boolean,
   signal: AbortSignal,
+  provider: Provider = 'openai',
 ) {
   if (!online) {
     const model = browserModel()
@@ -75,7 +84,7 @@ export async function answer(
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...message, consent: 'share-once' }),
+    body: JSON.stringify({ ...message, consent: 'share-once', provider }),
   })
   if (r.status === 429) throw Error('limit')
   if (!r.ok) throw Error('Unavailable')

@@ -1,5 +1,10 @@
 {
   "framework": null,
   "outputDirectory": "out",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "functions": {
+    "api/tutor.mjs": {
+      "includeFiles": "{.tutor/**,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}}"
+    }
+  }
 }
