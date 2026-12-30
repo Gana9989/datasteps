@@ -20,7 +20,7 @@ test('A generated answer has its own source and consumes a generation slot', asy
     undefined,
     async () => hint,
   )
-  assert.deepEqual(answer, { answer: hint, source: 'qwen' })
+  assert.deepEqual(answer, { answer: hint, source: 'qwen', reference })
   const fallback = await tutorResponse(
     question,
     reference,
@@ -52,7 +52,11 @@ test('A SQL hint must distinguish filtering from computing an average', async ()
   }
   const correct =
     'WHERE filters rows before grouping. HAVING filters teams by their average after grouping.'
-  assert.deepEqual(await ask(correct), { source: 'qwen', answer: correct })
+  assert.deepEqual(await ask(correct), {
+    source: 'qwen',
+    answer: correct,
+    reference: notes,
+  })
 })
 test('Mean and median comparisons keep the sample size fixed', async () => {
   const notes = 'Mean and median\n\nIncrease the highest existing mark.'

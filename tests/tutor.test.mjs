@@ -342,6 +342,29 @@ test('Device-only prompts require an available model and dispose the session wit
   model.availability = async () => 'downloadable'
   assert.equal(await api.hasModel(), false)
 })
+test('The course reference arrives with the generated reply in a single request', async () => {
+  let calls = 0
+  const reference = 'Broadcasting\n\nOne bonus per subject.\n\nWhich column changes?'
+  const service = request({
+    fetch: async () => {
+      calls++
+      return Response.json({ source: 'qwen', answer: 'Check the shape.', reference })
+    },
+  })
+  let received
+  const hint = await service.answer(
+    consent,
+    true,
+    new AbortController().signal,
+    'qwen',
+    (source, notes) => {
+      received = { source, notes }
+    },
+  )
+  assert.equal(calls, 1)
+  assert.equal(hint, 'Check the shape.')
+  assert.deepEqual(received, { source: 'qwen', notes: reference })
+})
 test('Availability probe carries no student content and offline errors leave local guidance intact', async () => {
   const sends = []
   const service = request({

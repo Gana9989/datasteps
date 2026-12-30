@@ -50,6 +50,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
   const [withError, includeError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [remote, setRemote] = useState('')
+  const [reference, setReference] = useState('')
   const [notice, setNotice] = useState('')
   const [source, setSource] = useState('')
   const back = useRef<HTMLButtonElement>(null)
@@ -87,6 +88,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
     setQuestion(value)
     setText(value.trim())
     setRemote('')
+    setReference('')
     setNotice('')
     setSource('')
   }
@@ -116,6 +118,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
         ? 'Online AI · MiniLM'
         : 'Online AI · OpenAI'
     let usedFallback = false
+    let courseNote = ''
     setReview(false)
     includeCode(false)
     includeError(false)
@@ -125,7 +128,8 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
         online,
         active.signal,
         availability || undefined,
-        (served) => {
+        (served, note) => {
+          courseNote = note
           usedFallback = served === 'semantic'
           sourceName = usedFallback
             ? 'Course explanation · MiniLM'
@@ -134,6 +138,7 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
       )
       if (job.current === active && !active.signal.aborted) {
         setRemote(result)
+        setReference(courseNote)
         setSource(sourceName)
         if (usedFallback)
           setNotice(
@@ -312,6 +317,12 @@ function Ask({ c, go }: { c: Context; go: (tab: Tab) => void }) {
                 )
               )}
             </div>
+            {remote && reference && (
+              <details className="t-reference">
+                <summary>Compare with course notes</summary>
+                <p className="t-answer">{reference}</p>
+              </details>
+            )}
             {device && (
               <button
                 type="button"

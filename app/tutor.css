@@ -168,6 +168,18 @@
 .t-answer {
   white-space: pre-wrap;
 }
+.t-reference summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 680;
+}
+.t-reference[open] .t-answer {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 14px;
+  margin-block: 5px 10px;
+}
 .t-main,
 .t-option,
 .t-link {

@@ -106,7 +106,7 @@ Ask works locally with the lesson material. On compatible browsers, the tutor ca
 
 For online help, type a question in **Ask**, then choose **Review for online AI**. The review names the service and shows what it will receive. Select code or the last error only if you want to include those excerpts. Remove sensitive information before sharing. **Send once** applies only to that request. The tutor never attaches an uploaded CSV. Closing the review keeps the question local.
 
-The online tutor uses MiniLM to find a course explanation, then Qwen3.5 generates a short hint for your question. Both run on the DataSteps server. The online tutor works for guests and requires no learner account, API key or model download. Check generated hints against the lesson because a small model can make mistakes.
+The online tutor uses MiniLM to find a course explanation, then Qwen3.5 generates a short hint for your question. Both run on the DataSteps server. The online tutor works for guests and requires no learner account, API key or model download. Generated hints can contain mistakes. Open **Compare with course notes** to see the original explanation and a practice question without another request.
 
 The site reserves up to 15 generation attempts per UTC day across all learners to stay within the shared hosting budget. A busy instance, a timeout, an oversized prompt or an exhausted generation allowance returns a labeled course explanation. The broader limits are five online requests per minute per IP and 200 per UTC day for the site. Local help is always available.
 

@@ -1,6 +1,12 @@
 [
   {
     "title": "Broadcasting",
+    "query": "Why does NumPy reuse the same row of subject bonuses for each student? How does one bonus row line up with every row of marks?",
+    "body": "Each column is a subject. The bonus row has one value per subject, so its length matches the number of columns. NumPy can reuse a single row across all the student rows. For example, the Math bonus is added to every student’s Math mark.",
+    "check": "If you change only the Math bonus, which marks change?"
+  },
+  {
+    "title": "Broadcasting",
     "query": "Why do array dimensions need to match? Which shapes are compatible? What does NumPy do when the sizes are different?",
     "body": "An element needs a partner to add to. NumPy compares dimensions from right to left. Equal sizes pair up directly. A size of 1 lets the same value pair with every entry on that axis. With sizes 2 and 3 there is no single value to reuse, so the operation stops.",
     "check": "For a grid of 3 students and 2 subjects, would a row of 2 bonuses or 3 bonuses line up with the subjects?"

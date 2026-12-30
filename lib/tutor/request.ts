@@ -62,7 +62,7 @@ export async function answer(
   online: boolean,
   signal: AbortSignal,
   provider: Provider = 'openai',
-  onSource?: (source: 'qwen' | 'semantic') => void,
+  onSource?: (source: 'qwen' | 'semantic', reference: string) => void,
 ) {
   if (!online) {
     const model = browserModel()
@@ -90,12 +90,17 @@ export async function answer(
   })
   if (r.status === 429) throw Error('limit')
   if (!r.ok) throw Error('Unavailable')
-  const { answer: text, source } = await r.json()
+  const { answer: text, source, reference } = await r.json()
   if (typeof text !== 'string' || !text.trim()) throw Error('Empty reply')
   if (provider === 'qwen') {
     if (source !== 'semantic' && source !== 'qwen')
       throw Error('Unknown answer source')
-    onSource?.(source)
+    onSource?.(
+      source,
+      source === 'qwen' && typeof reference === 'string'
+        ? reference.slice(0, 2200)
+        : '',
+    )
   }
   return text.slice(0, 2200)
 }
