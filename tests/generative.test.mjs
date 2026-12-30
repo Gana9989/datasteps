@@ -63,6 +63,27 @@ test('A SQL hint must distinguish filtering from computing an average', async ()
     })
   }
 })
+test('Broadcasting a subject bonus row preserves the subject columns', async () => {
+  const notes = 'Broadcasting\n\nThe Math bonus applies to every Math mark.'
+  const ask = (reply) =>
+    tutorResponse(
+      {
+        ...question,
+        lesson: 'Broadcasting',
+        question: 'Why one bonus per subject?',
+      },
+      notes,
+      () => true,
+      undefined,
+      async () => reply,
+    )
+  const misleading =
+    'Broadcasting allows NumPy to reuse a single row across all student rows, ensuring every subject gets the same bonus value.'
+  assert.deepEqual(await ask(misleading), { source: 'semantic', answer: notes })
+  const correct =
+    'Each bonus lines up with its subject column for every student.'
+  assert.equal((await ask(correct)).source, 'qwen')
+})
 test('Mean and median comparisons keep the sample size fixed', async () => {
   const notes = 'Mean and median\n\nIncrease the highest existing mark.'
   const result = await tutorResponse(
