@@ -35,18 +35,28 @@ export async function hasModel() {
   }
 }
 export type Provider = 'semantic' | 'openai' | 'gateway' | 'qwen'
-export async function canSend(signal: AbortSignal): Promise<Provider | false> {
+export type Allowance = {
+  scope: 'browser' | 'account'
+  limit: number
+  remaining: number
+  resetAt: number
+}
+export async function canSend(
+  signal: AbortSignal,
+  onQuota?: (quota?: Allowance) => void,
+): Promise<Provider | false> {
   try {
     const r = await fetch('/api/tutor', {
       signal,
       redirect: 'error',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
-      credentials: 'omit',
+      credentials: 'same-origin',
     })
     if (!r.ok) return false
-    const { available, provider } = await r.json()
+    const { available, provider, quota } = await r.json()
     if (available !== true) return false
+    if (!signal.aborted) onQuota?.(provider === 'qwen' ? quota : undefined)
     return provider === 'qwen' ||
       provider === 'semantic' ||
       provider === 'openai' ||
@@ -63,6 +73,7 @@ export async function answer(
   signal: AbortSignal,
   provider: Provider = 'openai',
   onSource?: (source: 'qwen' | 'semantic', reference: string) => void,
+  onQuota?: (quota: Allowance) => void,
 ) {
   if (!online) {
     const model = browserModel()
@@ -83,18 +94,23 @@ export async function answer(
     method: 'POST',
     signal,
     redirect: 'error',
-    credentials: 'omit',
+    credentials: provider === 'qwen' ? 'same-origin' : 'omit',
     referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...message, consent: 'share-once', provider }),
   })
-  if (r.status === 429) throw Error('limit')
+  if (r.status === 409) throw Error('refresh')
+  if (r.status === 429) {
+    const body = await r.json().catch(() => null)
+    throw Error(body?.reason === 'capacity' ? 'capacity' : 'limit')
+  }
   if (!r.ok) throw Error('Unavailable')
-  const { answer: text, source, reference } = await r.json()
+  const { answer: text, source, reference, quota } = await r.json()
   if (typeof text !== 'string' || !text.trim()) throw Error('Empty reply')
   if (provider === 'qwen') {
     if (source !== 'semantic' && source !== 'qwen')
       throw Error('Unknown answer source')
+    if (quota && !signal.aborted) onQuota?.(quota)
     onSource?.(
       source,
       source === 'qwen' && typeof reference === 'string'

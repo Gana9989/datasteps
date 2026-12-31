@@ -183,9 +183,15 @@ test('Qwen requires a fresh review with the correct provider and a shared quota 
           }
         : {},
     )
-  assert.deepEqual(await (await handle(request(), env)).json(), {
+  const status = await handle(request(), env, undefined, 1000)
+  assert.match(
+    status.headers.get('set-cookie'),
+    /Secure; HttpOnly; SameSite=Strict/,
+  )
+  assert.deepEqual(await status.json(), {
     available: true,
     provider: 'qwen',
+    quota: { scope: 'browser', limit: 15, remaining: 15, resetAt: 86400000 },
   })
   assert.deepEqual(
     await (await handle(request(), { ...env, DATABASE_URL: '' })).json(),

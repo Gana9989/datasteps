@@ -122,7 +122,7 @@ export default function Transfer({
     try {
       const r = await fetch(endpoint, {
         method: 'POST',
-        credentials: 'omit',
+        credentials: 'same-origin',
         redirect: 'error',
         cache: 'no-store',
         referrerPolicy: 'no-referrer',
@@ -206,7 +206,9 @@ export default function Transfer({
       </div>
       <p>
         Progress includes your lesson steps, reviews, daily goal and challenge
-        results. Your code, files and tutor conversations stay on this device.
+        results. Sync excludes your code, files and tutor conversations.
+        Signing in links this browser to the account’s AI allowance until
+        midnight UTC, even after you close this dialog.
       </p>
       {!accountMode ? (
         <>

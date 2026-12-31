@@ -3,6 +3,7 @@ import { isIP } from 'node:net'
 import { database, mysqlAccounts } from '../lib/dashboard/database.mjs'
 import { postgres } from '../lib/dashboard/neon.mjs'
 import { schema } from '../lib/dashboard/model.mjs'
+import { issuePass } from '../lib/tutor/allowance.mjs'
 
 const json = (status, data) =>
   Response.json(data, {
@@ -13,6 +14,18 @@ const json = (status, data) =>
     },
   })
 const error = (status) => json(status, { error: status })
+function signedIn(env, id, key, status = 200) {
+  const response = json(status, { account: id.slice(0, 8), key })
+  if (
+    env.TUTOR_MODE === 'qwen' &&
+    env.TUTOR_RATE_SECRET?.length >= 32 &&
+    env.TUTOR_ORIGIN === env.ACCOUNT_ORIGIN
+  ) {
+    const pass = issuePass(env.TUTOR_RATE_SECRET, Date.now(), id)
+    response.headers.set('Set-Cookie', pass.header)
+  }
+  return response
+}
 const digest = (k) => createHash('sha256').update(k).digest('hex')
 const max = 1024 * 1024
 async function read(req) {
@@ -82,7 +95,7 @@ export async function account(
       const key = 'ds_' + randomBytes(32).toString('base64url'),
         id = randomUUID()
       await db.create(id, digest(key))
-      return json(201, { key, account: id.slice(0, 8) })
+      return signedIn(env, id, key, 201)
     }
     const auth = req.headers.get('authorization') ?? ''
     if (!/^Bearer ds_[\w-]{43}$/.test(auth)) return error(401)
@@ -98,10 +111,10 @@ export async function account(
     if (op === 'rotate') {
       const key = 'ds_' + randomBytes(32).toString('base64url')
       return (await db.rotate(user.id, hash, digest(key)))
-        ? json(200, { key, account: user.id.slice(0, 8) })
+        ? signedIn(env, user.id, key)
         : error(401)
     }
-    return json(200, { account: user.id.slice(0, 8) })
+    return signedIn(env, user.id)
   } catch (err) {
     return error(err?.name === 'ZodError' ? 422 : 503)
   }

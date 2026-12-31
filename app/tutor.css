@@ -168,6 +168,19 @@
 .t-answer {
   white-space: pre-wrap;
 }
+.t-allowance {
+  display: grid;
+  gap: 3px;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: color-mix(in srgb, var(--lilac) 60%, var(--panel));
+  color: var(--second);
+  font-size: 0.83rem;
+}
+.t-allowance strong {
+  color: var(--ink);
+  font-size: 0.91rem;
+}
 .t-reference summary {
   cursor: pointer;
   padding: 10px 0;

@@ -1,7 +1,13 @@
 import { createHmac } from 'node:crypto'
 import { isIP } from 'node:net'
 import { getVercelOidcToken } from '@vercel/oidc'
-import { cloud, count, tutorQuota } from '../lib/cloud.mjs'
+import { cloud, tutorQuota } from '../lib/cloud.mjs'
+import {
+  allowance,
+  issuePass,
+  readPass,
+  reserveCompute,
+} from '../lib/tutor/allowance.mjs'
 import { instructions, limits, scrub } from '../lib/tutor/privacy.mjs'
 
 const json = (status, data, extra = {}) =>
@@ -113,6 +119,60 @@ async function allowed(ip, env, fetcher, now) {
   return res[0].result > 5 ? 60 - (Math.floor(now / 1000) % 60) : 0
 }
 
+async function qwenReply(input, signal, canGenerate) {
+  const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
+  const notes = await studyAnswer(input, true)
+  const { tutorResponse } = await import('../lib/tutor/generate.mjs')
+  return tutorResponse(input, notes, () => canGenerate, signal)
+}
+
+export async function serveLearner(
+  req,
+  input,
+  sql,
+  secret,
+  ip,
+  now,
+  reply = qwenReply,
+) {
+  const pass = readPass(req, secret, now)
+  if (!pass)
+    return json(409, { error: 'Review again to refresh your daily allowance.' })
+  const meter = allowance(sql, secret, pass, now)
+  if (!(await meter.rate(ip)))
+    return json(
+      429,
+      { error: 'Try again shortly.' },
+      {
+        'Retry-After': String(60 - (Math.floor(now / 1000) % 60)),
+      },
+    )
+  const quota = await meter.read()
+  const settle = await reserveCompute(sql, now)
+  if (!settle)
+    return json(429, {
+      error: 'Hosting capacity reached.',
+      reason: 'capacity',
+      quota,
+    })
+  let result
+  try {
+    result = await reply(input, req.signal, quota.remaining > 0)
+  } finally {
+    await settle()
+  }
+  if (req.signal.aborted) return unavailable()
+  if (result.source !== 'qwen') return json(200, { ...result, quota })
+  const updated = await meter.charge()
+  if (!updated)
+    return json(200, {
+      answer: result.reference,
+      source: 'semantic',
+      quota: { ...quota, remaining: 0 },
+    })
+  return json(200, { ...result, quota: updated })
+}
+
 export async function handle(req, env, fetcher, now = Date.now()) {
   const origin = new URL(req.url).origin
   const provider = env.TUTOR_MODE ?? 'openai'
@@ -133,6 +193,26 @@ export async function handle(req, env, fetcher, now = Date.now()) {
       origin === env.TUTOR_ORIGIN &&
       origin.startsWith('https://'),
   )
+  if (req.method === 'GET' && enabled && provider === 'qwen') {
+    try {
+      const secret = env.TUTOR_RATE_SECRET
+      const pass = readPass(req, secret, now) ?? issuePass(secret, now)
+      const meter = allowance(
+        pass.header ? null : cloud(env),
+        secret,
+        pass,
+        now,
+      )
+      const quota = pass.header ? meter.empty() : await meter.read()
+      return json(
+        200,
+        { available: true, provider, quota },
+        pass.header ? { 'Set-Cookie': pass.header } : {},
+      )
+    } catch {
+      return unavailable()
+    }
+  }
   if (req.method === 'GET')
     return json(
       200,
@@ -156,6 +236,15 @@ export async function handle(req, env, fetcher, now = Date.now()) {
   const input = await parseRequest(req, provider)
   if (!input) return invalid()
   try {
+    if (provider === 'qwen')
+      return await serveLearner(
+        req,
+        input,
+        cloud(env),
+        env.TUTOR_RATE_SECRET,
+        ip,
+        now,
+      )
     const retry = neon
       ? await tutorQuota(cloud(env), env.TUTOR_RATE_SECRET, ip, now)
       : await allowed(ip, env, fetcher, now)
@@ -168,24 +257,6 @@ export async function handle(req, env, fetcher, now = Date.now()) {
     if (provider === 'semantic') {
       const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
       return json(200, { answer: await studyAnswer(input) })
-    }
-    if (provider === 'qwen') {
-      const { studyAnswer } = await import('../lib/tutor/semantic.mjs')
-      const { tutorResponse } = await import('../lib/tutor/generate.mjs')
-      const reference = await studyAnswer(input, true)
-      const reserve = () =>
-        count(
-          cloud(env),
-          env.TUTOR_RATE_SECRET,
-          'generation',
-          86400000,
-          now,
-          15,
-        )
-      return json(
-        200,
-        await tutorResponse(input, reference, reserve, req.signal),
-      )
     }
     const gateway = provider === 'gateway'
     const result = await post(

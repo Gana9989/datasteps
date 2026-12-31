@@ -376,7 +376,7 @@ test('Availability probe carries no student content and offline errors leave loc
   const { signal } = new AbortController()
   assert.equal(await service.canSend(signal), false)
   assert.equal(sends[0].opts.body, undefined)
-  assert.equal(sends[0].opts.credentials, 'omit')
+  assert.equal(sends[0].opts.credentials, 'same-origin')
   await assert.rejects(() => service.answer(consent, true, signal), /limit/)
   assert.equal(sends[1].url, '/api/tutor')
   assert.equal(JSON.parse(sends[1].opts.body).consent, 'share-once')
